@@ -1,0 +1,147 @@
+<UserControl x:Class="G502Hub.App.Views.MacroGuideView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="H" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,22,0,8"/>
+        </Style>
+        <Style x:Key="P" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="#C9CCD1"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="20"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource P}">
+            <Setter Property="Margin" Value="0,0,12,4"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style x:Key="CellHead" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#E9EAEC"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,22">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Anleitung schließen" Command="{Binding ToggleGuideCommand}" Padding="12,6" FontSize="12"
+                        Visibility="{Binding HasMacro, Converter={StaticResource BoolToVis}}" ToolTip="Zurück zum Editor"/>
+                <TextBlock Text="Makros – Anleitung" FontSize="20" FontWeight="Bold"/>
+            </DockPanel>
+            <TextBlock Style="{StaticResource P}" Margin="0,6,0,0"
+                       Text="Ein Makro ist eine Folge von Aktionen, die auf einen Tastendruck der Maus abläuft: Tasten, Text, Mausklicks, Scrollen, Medientasten und Pausen dazwischen. Zum Beispiel „Strg + C · Warten 100 ms · Strg + V“ oder eine E-Mail-Signatur als Text."/>
+
+            <TextBlock Style="{StaticResource H}" Text="1. Schnellstart in 4 Schritten"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}" Text="① Links „+ Neues Makro“ klicken."/>
+                    <TextBlock Style="{StaticResource P}" Text="② Oben den Namen eintragen (Enter übernimmt)."/>
+                    <TextBlock Style="{StaticResource P}" Text="③ Schritte hinzufügen: rechts bei TEXT „Hallo“ eintippen und + klicken – oder ● Aufnehmen, ins Feld darunter tippen, ■ Aufnahme beenden."/>
+                    <TextBlock Style="{StaticResource P}" Margin="0" Text="④ Links ZUWEISUNG → auf der Maus-Zeichnung eine Taste anklicken (z. B. G9) → Reiter MAKROS → Makro anklicken. Taste drücken – fertig. Alles wird sofort gespeichert."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="2. „Auf der Maus“ oder „Von der App“?"/>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Column="1" Style="{StaticResource CellHead}" Text="Auf der Maus"/>
+                    <TextBlock Grid.Column="2" Style="{StaticResource CellHead}" Text="Von der App"/>
+                    <TextBlock Grid.Row="1" Style="{StaticResource CellHead}" Text="Läuft"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Cell}" Text="in der Maus selbst – ohne App, an jedem PC"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource Cell}" Text="nur, wenn G502 Hub läuft (Infobereich reicht)"/>
+                    <TextBlock Grid.Row="2" Style="{StaticResource CellHead}" Text="Text"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Cell}" Text="mit den Tasten deines aktuellen Layouts; Zeichen ohne eigene Taste (z. B. Emoji) gehen nicht"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource Cell}" Text="jedes Zeichen, in jedem Layout"/>
+                    <TextBlock Grid.Row="3" Style="{StaticResource CellHead}" Text="Wiederholen"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Cell}" Text="nein, nur einmal abspielen"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" Style="{StaticResource Cell}" Text="ja: solange gehalten, Ein/Aus, Halten umschalten"/>
+                    <TextBlock Grid.Row="4" Style="{StaticResource CellHead}" Text="Platz"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Cell}" Text="begrenzt (siehe Abschnitt 8)"/>
+                    <TextBlock Grid.Row="4" Grid.Column="2" Style="{StaticResource Cell}" Text="unbegrenzt"/>
+                    <TextBlock Grid.Row="5" Style="{StaticResource CellHead}" Text="Faustregel"/>
+                    <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Cell}" Text="feste Abläufe, die überall funktionieren sollen"/>
+                    <TextBlock Grid.Row="5" Grid.Column="2" Style="{StaticResource Cell}" Text="Sonderzeichen, Wiederholungen, Umschalter"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="3. Die Schritte"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Taste" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – über ● Aufnehmen. Drückt eine Taste oder Kombination (z. B. Strg + Umschalt + T) und hält sie die aufgenommene Zeit lang."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Text" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – TEXT eingeben, + klicken. Wird Zeichen für Zeichen getippt; ein Zeilenumbruch drückt Enter."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Warten" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – Millisekunden eingeben, + klicken. 1000 ms = 1 Sekunde."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Maus" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – Links, Rechts, Mitte, Zurück, Vor klicken einmal; Rad ↑/↓ scrollt eine Raste."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Medien" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – Play/Pause, Lautstärke, Rechner … wie die Medientasten einer Tastatur."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}" Margin="0"><Run Text="In der Liste" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" verschieben ↑ und ↓ einen Schritt, ✕ entfernt ihn. Die Nummer zeigt die Reihenfolge."/></TextBlock>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="4. Aufnehmen"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}" Text="● Aufnehmen klicken, ins Feld darunter tippen, ■ Aufnahme beenden. Aufgezeichnet werden jede Taste mit ihrer Haltedauer, Kombinationen mit Strg, Umschalt, Alt, AltGr und Win, und die Pausen zwischen den Tasten."/>
+                    <TextBlock Style="{StaticResource P}" Margin="0" Text="Mausklicks werden nicht aufgenommen – die über MAUS hinzufügen. Zu lange Pausen danach mit ✕ löschen und über WARTEN passend neu einfügen. Das Feld tippt während der Aufnahme nichts, es zeichnet nur auf."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="5. Wiederholung (nur „Von der App“)"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Einmal" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – jeder Druck spielt das Makro einmal ab. Beispiel: Signatur."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Solange gehalten" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – wiederholt, bis du die Maustaste loslässt. Beispiel: Schnellfeuer (Linksklick · Warten 40 ms)."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Ein/Aus" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – erster Druck startet die Endlos-Wiederholung, der nächste stoppt sie. Beispiel: Auto-Klicker."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Halten umschalten" FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text=" – erster Druck hält alle Tasten und Klicks des Makros gedrückt, der nächste lässt los. Beispiel: „W“ halten zum Auto-Laufen, Linksklick halten zum Ziehen. Text, Pausen und Scrollen zählen dabei nicht."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}" Margin="0" Foreground="{StaticResource Ok}" Text="Sicherheit: Beim Stoppen, Beenden der App und Abstecken der Maus wird alles, was ein Makro gedrückt hält, automatisch losgelassen."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="6. Einer Taste zuweisen"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}" Text="ZUWEISUNG öffnen → Taste auf der Zeichnung anklicken (oder G4–G9/Tilt auf der echten Maus drücken) → PRIMÄR oder G-SHIFT wählen → Reiter MAKROS → Makro anklicken. Die Zeichnung zeigt danach den Makronamen an der Taste."/>
+                    <TextBlock Style="{StaticResource P}" Text="G-SHIFT ist die zweite Belegung, die gilt, solange die G-Shift-Taste gehalten wird. So verliert keine Taste ihre normale Funktion. Die G-Shift-Taste selbst vorher unter PRIMÄR festlegen (BEFEHLE › G-Shift)."/>
+                    <TextBlock Style="{StaticResource P}" Margin="0" Text="Entfernen: Taste anklicken und eine andere Aktion wählen, oder „Standard“ bzw. „Deaktivieren“."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="7. Ein Makro ändern"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}" Text="„Von der App“: Änderungen gelten sofort."/>
+                    <TextBlock Style="{StaticResource P}" Foreground="{StaticResource Warn}" Text="„Auf der Maus“: In der Maus liegt eine Kopie. Nach einer Änderung das Makro unter Zuweisungen › MAKROS noch einmal derselben Taste zuweisen – erst dann ist die neue Fassung in der Maus. Der Platz der alten Fassung wird automatisch frei."/>
+                    <TextBlock Style="{StaticResource P}" Margin="0" Text="Löschen (oben im Editor) entfernt das Makro aus der Liste. Tasten mit einer Kopie in der Maus behalten diese, bis du ihnen etwas anderes zuweist."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="8. Grenzen und Tipps"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}" Text="Speicher in der Maus: 10 Bereiche, gemeinsam für alle 5 Profile. Pro Bereich passen rund 25 Tastendrücke oder 20 Textzeichen; längere Makros belegen automatisch mehrere Bereiche. Ist alles voll, Makros von Tasten entfernen oder lange Makros auf „Von der App“ umstellen."/>
+                    <TextBlock Style="{StaticResource P}" Text="Die linke Maustaste ist geschützt: Auf der normalen Ebene bleibt sie immer Linksklick. Rechts- und Mittelklick lassen sich ersetzen, die App fragt aber vorher. Findet die App ein Profil ohne Linksklick auf der linken Taste, repariert sie es beim Verbinden automatisch. Am besten eignen sich G4–G9 oder die G-Shift-Ebene."/>
+                    <TextBlock Style="{StaticResource P}" Text="Text „Auf der Maus“ nutzt dein aktuelles Tastaturlayout. An einem PC mit anderem Layout (z. B. US) kommen andere Zeichen heraus (z ↔ y, Sonderzeichen)."/>
+                    <TextBlock Style="{StaticResource P}" Margin="0" Text="Manche Spiele werten Makros, vor allem Wiederholungen, als unerlaubte Hilfe. Die Regeln des Spiels beachten."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource H}" Text="9. Wenn etwas nicht klappt"/>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource P}"><Run Text="App-Makro tut nichts: " FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text="Läuft G502 Hub (Symbol neben der Uhr)? Ist die Maus verbunden (grüner Punkt oben)?"/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Falsche Zeichen: " FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text="bei „Auf der Maus“ ist es das Layout – auf „Von der App“ umstellen."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="„… nicht als Taste tippen“: " FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text="das Zeichen hat auf deinem Layout keine Taste – „Von der App“ nutzen."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Taste tut gar nichts mehr: " FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text="bei „Von der App“ normal, solange die App nicht läuft. Sonst Taste anklicken → Standard."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}"><Run Text="Alte Fassung läuft noch: " FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text="„Auf der Maus“-Makro erneut zuweisen (Abschnitt 7)."/></TextBlock>
+                    <TextBlock Style="{StaticResource P}" Margin="0"><Run Text="Makro hört nicht auf: " FontWeight="SemiBold" Foreground="#E9EAEC"/><Run Text="dieselbe Taste noch einmal drücken; notfalls die App beenden – alles wird losgelassen."/></TextBlock>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>G502 Hub – App-Fenster</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07080a}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.cyc{animation:hue 6s linear infinite}
+.brt{animation:brt 3s ease-in-out infinite}
+@keyframes hue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+@keyframes brt{0%,100%{opacity:1}50%{opacity:.25}}
+.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:#2a2e35;border-radius:4px}
+input[type=range]{accent-color:#14b4ff}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;display:flex;flex-direction:column;background:#0e0f12;border:1px solid #2a2e35;border-radius:10px;overflow:hidden;font-family:'Segoe UI Variable','Inter',system-ui,sans-serif;font-size:13px;color:#e9eaec">
+
+<div style="height:34px;display:flex;align-items:center;gap:10px;padding:0 0 0 14px;background:#121317;border-bottom:1px solid #1f2227">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1c-3 0-4.5 2.2-4.5 5v4c0 2.8 1.8 5 4.5 5s4.5-2.2 4.5-5V6C12.5 3.2 11 1 8 1z" fill="none" stroke="#14b4ff" stroke-width="1.5"></path><path d="M8 1v5" stroke="#14b4ff" stroke-width="1.5"></path></svg>
+<span style="font-size:12px;color:#c9ccd1">G502 Hub</span>
+<div style="flex-grow:1"></div>
+<div style="display:flex;height:34px">
+<button aria-label="Minimieren" style="width:46px;border:none;background:transparent;color:#c9ccd1">&#8212;</button>
+<button aria-label="Maximieren" style="width:46px;border:none;background:transparent;color:#c9ccd1">&#9633;</button>
+<button aria-label="Schließen" style="width:46px;border:none;background:transparent;color:#c9ccd1">&#10005;</button>
+</div>
+</div>
+
+<div style="height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid #2a2e35">
+<span style="font-weight:700;font-size:15px;letter-spacing:.5px">G502 HERO</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9aa0a9"><span style="width:8px;height:8px;border-radius:4px;background:#3ddc84"></span>Verbunden · HID++ 4.2</span>
+<div style="flex-grow:1"></div>
+<span style="padding:6px 14px;border:1px solid #2a2e35;border-radius:16px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;color:#c9ccd1">PROFIL {{slot}} · {{slotName}}</span>
+<span style="padding:6px 14px;border:1px solid #2a2e35;border-radius:16px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;color:#c9ccd1">{{dpiChip}}</span>
+</div>
+
+<div style="flex-grow:1;display:flex;min-height:0">
+
+<nav aria-label="Bereiche" style="width:88px;display:flex;flex-direction:column;border-right:1px solid #2a2e35;padding-top:6px">
+<button onClick="{{go.light}}" style="{{rs.light}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>LIGHTSYNC</button>
+<button onClick="{{go.assign}}" style="{{rs.assign}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"></rect><path d="M12 3v6"></path></svg>ZUWEISUNG</button>
+<button onClick="{{go.sens}}" style="{{rs.sens}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>DPI</button>
+<button onClick="{{go.prof}}" style="{{rs.prof}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1"></rect><rect x="4" y="10" width="16" height="4" rx="1"></rect><rect x="4" y="16" width="16" height="4" rx="1"></rect></svg>PROFILE</button>
+<button onClick="{{go.macro}}" style="{{rs.macro}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h10M17 9l4 3-4 3"></path></svg>MAKROS</button>
+<button onClick="{{go.games}}" style="{{rs.games}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"></rect><path d="M7 10v4M5 12h4"></path><circle cx="16" cy="11" r="1"></circle><circle cx="18" cy="13" r="1"></circle></svg>SPIELE &amp; APPS</button>
+<div style="flex-grow:1"></div>
+<button onClick="{{go.settings}}" style="{{rs.settings}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2l1.5 3 3.3-.7.7 3.3 3 1.5-1.6 2.9 1.6 2.9-3 1.5-.7 3.3-3.3-.7L12 22l-1.5-3-3.3.7-.7-3.3-3-1.5L5.1 12 3.5 9.1l3-1.5.7-3.3 3.3.7z"></path></svg>EINSTELL.</button>
+<button onClick="{{go.about}}" style="{{rs.about}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7v.5"></path></svg>INFO</button>
+</nav>
+
+<section class="scroll" style="width:360px;background:#16181c;border-right:1px solid #2a2e35;overflow-y:auto;padding:18px 18px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{p.light}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Beleuchtung</h2>
+<div style="display:flex;gap:4px;border-bottom:1px solid #2a2e35">
+<button onClick="{{tabOnboard}}" style="{{tabA}}">AUF DER MAUS</button>
+<button onClick="{{tabLive}}" style="{{tabB}}">LIVE-EFFEKTE</button>
+</div>
+<sc-if value="{{ltabOnboard}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;color:#9aa0a9;font-size:12px;line-height:1.5">Wird im Profil gespeichert und läuft ohne App, an jedem PC.</p>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">ZONE</span>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{zones}}" as="z" hint-placeholder-count="3"><button onClick="{{z.pick}}" style="{{z.style}}">{{z.label}}</button></sc-for>
+</div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">EFFEKT</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+<sc-for list="{{effects}}" as="e" hint-placeholder-count="4"><button onClick="{{e.pick}}" style="{{e.style}}">{{e.label}}</button></sc-for>
+</div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">FARBE</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="8"><button aria-label="{{s.hex}}" onClick="{{s.pick}}" style="{{s.style}}"></button></sc-for>
+</div>
+<div style="display:flex;gap:8px;align-items:center">
+<label for="hex" style="color:#9aa0a9;font-size:12px;width:34px">Hex</label>
+<input id="hex" value="{{color}}" readonly style="flex-grow:1;background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:12px">
+<span style="width:34px;height:34px;border-radius:4px;border:1px solid #2a2e35;background:{{color}}"></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="br" style="display:flex;justify-content:space-between;color:#9aa0a9;font-size:12px"><span>Helligkeit</span><span>{{bright}} %</span></label>
+<input id="br" type="range" min="1" max="100" value="{{bright}}" onChange="{{setBright}}">
+</div>
+<button style="background:#14b4ff;border:none;border-radius:4px;color:#001018;font-weight:600;padding:10px">Auf der Maus speichern</button>
+</div>
+</sc-if>
+<sc-if value="{{ltabLive}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;color:#9aa0a9;font-size:12px;line-height:1.5">Von G502 Hub erzeugt, solange die App läuft (Infobereich). Beim Beenden kommt die gespeicherte Beleuchtung zurück.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+<sc-for list="{{lives}}" as="l" hint-placeholder-count="4"><button onClick="{{l.pick}}" style="{{l.style}}">{{l.label}}</button></sc-for>
+</div>
+<button onClick="{{liveOff}}" style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:9px">Ausschalten</button>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">DPI-LEISTE FOLGT</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+<sc-for list="{{areasA}}" as="a" hint-placeholder-count="6"><button onClick="{{a.pick}}" style="{{a.style}}">{{a.label}}</button></sc-for>
+</div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">LOGO FOLGT</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+<sc-for list="{{areasB}}" as="a" hint-placeholder-count="6"><button onClick="{{a.pick}}" style="{{a.style}}">{{a.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{p.assign}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Zuweisungen</h2>
+<div style="display:flex;gap:4px;border-bottom:1px solid #2a2e35">
+<button onClick="{{layerPrimary}}" style="{{tabP}}">PRIMÄR</button>
+<button onClick="{{layerShift}}" style="{{tabG}}">G-SHIFT</button>
+</div>
+<div style="background:#1e2126;border:1px solid #2a2e35;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<span style="font-weight:600">{{btnTitle}}</span>
+<span style="color:#9aa0a9;font-size:12px">{{btnAction}}</span>
+<div style="display:flex;gap:6px">
+<button onClick="{{restoreBtn}}" style="background:#16181c;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:6px 10px;font-size:12px">Standard</button>
+<button onClick="{{disableBtn}}" style="background:#16181c;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:6px 10px;font-size:12px">Deaktivieren</button>
+</div>
+</div>
+<div style="display:flex;gap:14px;border-bottom:1px solid #2a2e35;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.2px">
+<span style="padding:8px 0;border-bottom:2px solid #14b4ff">BEFEHLE</span><span style="padding:8px 0;color:#9aa0a9">TASTEN</span><span style="padding:8px 0;color:#9aa0a9">MEDIEN</span><span style="padding:8px 0;color:#9aa0a9">MAKROS</span>
+</div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9;margin-top:4px">{{g.title}}</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+<sc-for list="{{g.items}}" as="it" hint-placeholder-count="4"><button onClick="{{it.pick}}" style="{{it.style}}">{{it.label}}</button></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{p.sens}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Empfindlichkeit</h2>
+<p style="margin:0;color:#9aa0a9;font-size:12px;line-height:1.5">Bis zu 5 DPI-Stufen. G7/G8 schalten durch, die Sniper-Stufe gilt, solange G6 gehalten wird.</p>
+<div style="position:relative;height:44px;margin:4px 6px 0">
+<div style="position:absolute;left:0;right:0;top:18px;height:4px;border-radius:2px;background:#2a2e35"></div>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><button aria-label="{{d.label}}" onClick="{{d.pick}}" style="{{d.style}}">{{d.n}}</button></sc-for>
+<div style="position:absolute;left:0;right:0;top:30px;display:flex;justify-content:space-between;font-size:10px;color:#9aa0a9;font-family:'JetBrains Mono',monospace"><span>100</span><span>400</span><span>1600</span><span>6400</span><span>25.6k</span></div>
+</div>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">DPI-STUFEN</span>
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="4">
+<div style="display:flex;gap:6px;align-items:center">
+<button onClick="{{lv.pick}}" style="{{lv.labelStyle}}">Stufe {{lv.n}}</button>
+<input aria-label="DPI Stufe {{lv.n}}" value="{{lv.dpi}} DPI" readonly style="width:84px;background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:7px 8px;font-size:12px">
+<button onClick="{{lv.mkDefault}}" style="{{lv.defStyle}}">Standard</button>
+<button onClick="{{lv.mkSniper}}" style="{{lv.snipStyle}}">Sniper</button>
+<button aria-label="Stufe entfernen" onClick="{{lv.remove}}" style="background:transparent;border:none;color:#9aa0a9;font-size:14px;padding:4px">&#10005;</button>
+</div>
+</sc-for>
+<button onClick="{{addLevel}}" style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:9px">+ Stufe hinzufügen</button>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">ABFRAGERATE</span>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+<sc-for list="{{rates}}" as="r" hint-placeholder-count="4"><button onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button></sc-for>
+</div>
+<p style="margin:0;color:#9aa0a9;font-size:12px">1000 Hz reagiert am schnellsten. Niedrigere Raten sparen etwas CPU.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{p.prof}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">GERÄT</span>
+<p style="margin:0;color:#c9ccd1;font-size:12px;line-height:1.6">G502 HERO Gaming Mouse<br>Profilformat 2 · 16 × 255 B Onboard-Speicher<br>Firmware wird beim Verbinden gelesen</p>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9;margin-top:8px">BACKUPS</span>
+<p style="margin:0;color:#9aa0a9;font-size:12px;line-height:1.5">Vor der ersten Änderung jeder Sitzung wird automatisch ein Vollbackup angelegt.</p>
+<button style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:9px">Jetzt sichern</button>
+<button style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:9px">Backup wiederherstellen …</button>
+<button style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:9px">Backup-Ordner öffnen</button>
+</div>
+</sc-if>
+
+<sc-if value="{{p.macro}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Makros</h2>
+<p style="margin:0;color:#9aa0a9;font-size:12px;line-height:1.5">Aufnehmen oder Schritt für Schritt bauen. Auf der Maus gespeichert oder von der App ausgeführt (Text tippen, wiederholen solange gehalten).</p>
+<sc-for list="{{macros}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" style="{{m.style}}"><span style="font-weight:600">{{m.name}}</span><span style="color:#9aa0a9;font-size:11px">{{m.where}}</span></button></sc-for>
+<button style="background:#14b4ff;border:none;border-radius:4px;color:#001018;font-weight:600;padding:10px">+ Neues Makro</button>
+</div>
+</sc-if>
+
+<sc-if value="{{p.games}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Spiele &amp; Apps</h2>
+<p style="margin:0;color:#9aa0a9;font-size:12px;line-height:1.5">Regeln wechseln Beleuchtung und Profil automatisch: wenn ein Spiel läuft, eine App im Vordergrund ist oder bestimmte Medien laufen.</p>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9">AUSLÖSER</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+<span style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;padding:9px 12px">Spiel läuft</span><span style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;padding:9px 12px">App im Vordergrund</span><span style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;padding:9px 12px">Fenstertitel enthält</span><span style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;padding:9px 12px">Medien enthalten</span>
+</div>
+<button style="background:#14b4ff;border:none;border-radius:4px;color:#001018;font-weight:600;padding:10px">+ Regel hinzufügen</button>
+</div>
+</sc-if>
+
+<sc-if value="{{p.settings}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Einstellungen</h2>
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="4">
+<label style="display:flex;justify-content:space-between;align-items:center;background:#1e2126;border:1px solid #2a2e35;border-radius:4px;padding:10px 12px"><span>{{t.label}}</span><input type="checkbox" checked="{{t.on}}" onChange="{{t.toggle}}" style="width:18px;height:18px;accent-color:#14b4ff"></label>
+</sc-for>
+<div style="background:#2a1d10;border:1px solid #6b4a1e;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:600;color:#ffb55c">Konflikt-Prüfung</span>
+<span style="font-size:12px;color:#e0c9a8;line-height:1.5">Windows „Dynamische Beleuchtung“ kann die LEDs der Maus übernehmen. Unter Einstellungen › Personalisierung › Dynamische Beleuchtung für die G502 ausschalten.</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{p.about}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:16px;font-weight:600">Über G502 Hub</h2>
+<p style="margin:0;color:#c9ccd1;font-size:12px;line-height:1.6">Inoffizielle, quelloffene G HUB-Alternative für Windows 11. Port von g502-hub (Linux). Lizenz GPL-3.0. Keine Telemetrie, kein Konto.</p>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9;margin-top:6px">GERÄT</span>
+<p style="margin:0;color:#c9ccd1;font-size:12px;line-height:1.7;font-family:'JetBrains Mono',monospace">USB 046D:C08B<br>HID++ 4.2<br>Firmware: [beim Verbinden gelesen]</p>
+<button style="background:#1e2126;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:9px">Infos für Fehlerbericht kopieren</button>
+</div>
+</sc-if>
+
+</section>
+
+<main style="flex-grow:1;position:relative;background:radial-gradient(ellipse at 50% 45%,#132331 0%,#0e0f12 62%);overflow:hidden;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{showMouse}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;width:340px;height:520px">
+<svg width="340" height="520" viewBox="0 0 300 460" role="img" aria-label="G502 HERO, Draufsicht">
+<defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2f36"></stop><stop offset="1" stop-color="#15171b"></stop></linearGradient></defs>
+<path d="M150 6v-6" stroke="#2a2e35" stroke-width="3"></path>
+<path d="M150 22C96 22 72 58 64 118L48 186C30 200 22 226 30 252C38 278 40 300 46 318C60 386 96 444 150 448C206 444 242 380 254 306C264 258 262 214 252 184L238 118C230 58 204 22 150 22Z" fill="url(#body)" stroke="#3a3f47" stroke-width="1.5"></path>
+<path d="M150 24V178M66 184Q150 206 236 184" stroke="#0b0c0e" stroke-width="2.5" fill="none"></path>
+<path d="M76 66L96 60L100 132L80 140Z" fill="#1d2025" stroke="#3a3f47"></path>
+<path d="M78 72L94 68M80 104L96 100" stroke="#0b0c0e" stroke-width="2"></path>
+<rect x="137" y="62" width="26" height="74" rx="11" fill="#2c3036" stroke="#4a5059"></rect>
+<path d="M139 72h22M139 80h22M139 88h22M139 96h22M139 104h22M139 112h22M139 120h22M139 128h22" stroke="#1a1c20" stroke-width="2"></path>
+<rect x="142" y="146" width="16" height="16" rx="3" fill="#1d2025" stroke="#4a5059"></rect>
+<path d="M34 214L50 206L52 248L36 252Z" fill="#3a1f24" stroke="#5a2f36"></path>
+<path d="M30 262L46 258L50 288L34 292ZM34 298L50 294L54 322L40 326Z" fill="#1d2025" stroke="#3a3f47"></path>
+<g filter="url(#glow)" class="{{ledClass}}" style="opacity:{{ledOpacity}}">
+<rect x="60" y="204" width="7" height="12" rx="2" fill="{{dpiC1}}"></rect>
+<rect x="62" y="222" width="7" height="12" rx="2" fill="{{dpiC2}}"></rect>
+<rect x="64" y="240" width="7" height="12" rx="2" fill="{{dpiC3}}"></rect>
+<path d="M150 312l20 11.5v23L150 358l-20-11.5v-23Z" fill="none" stroke="{{logoC}}" stroke-width="5" stroke-linejoin="round"></path>
+</g>
+</svg>
+<sc-for list="{{hotspots}}" as="h" hint-placeholder-count="0"><button onClick="{{h.pick}}" style="{{h.style}}">{{h.label}}</button></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{p.prof}}" hint-placeholder-val="{{ false }}">
+<div style="align-self:stretch;flex-grow:1;padding:26px 30px;display:flex;flex-direction:column;gap:12px;overflow-y:auto">
+<h2 style="margin:0;font-size:16px;font-weight:600">Onboard-Speicher</h2>
+<p style="margin:0;color:#9aa0a9;font-size:12px">Diese 5 Profile liegen in der Maus und funktionieren an jedem PC. G9 schaltet zwischen den aufgenommenen um.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="5">
+<div style="{{s.cardStyle}}">
+<div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9"><span>SLOT {{s.n}}</span><span style="color:#14b4ff">{{s.badge}}</span></div>
+<input aria-label="Profilname Slot {{s.n}}" value="{{s.name}}" readonly style="background:#16181c;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:7px 9px;font-size:12px">
+<span style="font-size:12px;color:#c9ccd1">{{s.info}}</span>
+<label style="display:flex;gap:8px;align-items:center;font-size:12px"><input type="checkbox" checked="{{s.cycle}}" onChange="{{s.toggle}}" style="accent-color:#14b4ff">Im G9-Zyklus</label>
+<div style="display:flex;gap:6px"><button onClick="{{s.activate}}" style="background:#14b4ff;border:none;border-radius:4px;color:#001018;font-weight:600;padding:6px 12px;font-size:12px">Aktivieren</button><button style="background:#16181c;border:1px solid #2a2e35;border-radius:4px;color:#e9eaec;padding:6px 12px;font-size:12px">Mehr ▾</button></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{p.macro}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;right:24px;top:24px;width:300px;background:#16181ce6;border:1px solid #2a2e35;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:600">{{macroName}}</span>
+<sc-for list="{{macroSteps}}" as="st" hint-placeholder-count="5"><div style="display:flex;justify-content:space-between;background:#1e2126;border-radius:4px;padding:7px 10px;font-size:12px"><span>{{st.a}}</span><span style="color:#9aa0a9;font-family:'JetBrains Mono',monospace">{{st.b}}</span></div></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{p.games}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;right:24px;top:24px;width:420px;background:#16181ce6;border:1px solid #2a2e35;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.4px;color:#9aa0a9"><span>WENN</span><span>DANN</span></div>
+<sc-for list="{{rules}}" as="ru" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#1e2126;border-radius:4px;padding:8px 10px;font-size:12px"><span>{{ru.when}}</span><span style="color:#c9ccd1">{{ru.then}}</span></div></sc-for>
+</div>
+</sc-if>
+</main>
+</div>
+
+<div style="height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-top:1px solid #2a2e35;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:#9aa0a9">
+<span>{{statusLeft}}</span><span style="letter-spacing:.5px">{{statusRight}}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { page: 'light', ltab: 'onboard', zone: 'both', effect: 'fixed', color: '#14b4ff', dpiColor: '#14b4ff', logoColor: '#14b4ff', bright: 100,
+      live: 'screen', areaA: 'whole', areaB: 'center', layer: 'p', btn: 'G6', binds: {}, levels: [400, 1600, 2400, 6400], sel: 1, def: 1, snip: 0, rate: 1000,
+      slot: 2, cycle: [true, true, true, true, false], macro: 0, toggles: [true, true, true, false] };
+  }
+  choice(on) {
+    return 'text-align:left;padding:9px 12px;border-radius:4px;font-size:13px;color:#e9eaec;' + (on ? 'background:#10293a;border:1px solid #14b4ff' : 'background:#1e2126;border:1px solid #2a2e35');
+  }
+  tab(on) {
+    return 'background:transparent;border:none;border-bottom:2px solid ' + (on ? '#14b4ff' : 'transparent') + ';color:' + (on ? '#e9eaec' : '#9aa0a9') + ';font-family:JetBrains Mono,monospace;font-size:11px;font-weight:600;letter-spacing:1.2px;padding:8px 10px';
+  }
+  pill(on, red) {
+    var c = red ? '#ff6b70' : '#14b4ff';
+    return 'background:#1e2126;border:1px solid ' + (on ? c : '#2a2e35') + ';color:' + (on ? c : '#c9ccd1') + ';border-radius:4px;padding:6px 8px;font-size:12px';
+  }
+  renderVals() {
+    var s = this.state, self = this;
+    var set = function (o) { return function () { self.setState(o); }; };
+    var pages = ['light', 'assign', 'sens', 'prof', 'macro', 'games', 'settings', 'about'];
+    var names = { light: 'LIGHTSYNC', assign: 'ZUWEISUNGEN', sens: 'EMPFINDLICHKEIT', prof: 'PROFILE', macro: 'MAKROS', games: 'SPIELE & APPS', settings: 'EINSTELLUNGEN', about: 'INFO' };
+    var p = {}, go = {}, rs = {};
+    pages.forEach(function (id) {
+      var on = s.page === id;
+      p[id] = on; go[id] = set({ page: id });
+      rs[id] = 'display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0;border:none;border-left:3px solid ' + (on ? '#14b4ff' : 'transparent') + ';background:' + (on ? '#16181c' : 'transparent') + ';color:' + (on ? '#e9eaec' : '#9aa0a9') + ';font-size:9.5px;font-weight:600;letter-spacing:.8px';
+    });
+
+    var applyColor = function (hex) {
+      var o = { color: hex };
+      if (s.zone !== 'logo') o.dpiColor = hex;
+      if (s.zone !== 'dpi') o.logoColor = hex;
+      self.setState(o);
+    };
+    var zones = [['both', 'Beide'], ['dpi', 'DPI-Leiste'], ['logo', 'Logo']].map(function (z) { return { label: z[1], style: self.choice(s.zone === z[0]), pick: set({ zone: z[0] }) }; });
+    var effects = [['fixed', 'Fest'], ['breathing', 'Atmen'], ['cycle', 'Farbzyklus'], ['off', 'Aus']].map(function (e) { return { label: e[1], style: self.choice(s.effect === e[0]), pick: set({ effect: e[0] }) }; });
+    var swatches = ['#14b4ff', '#3ddc84', '#ff3b5c', '#ff8a1f', '#ffd60a', '#b06cff', '#ff4fd8', '#ffffff'].map(function (h) {
+      return { hex: h, pick: function () { applyColor(h); }, style: 'width:30px;height:30px;border-radius:15px;background:' + h + ';border:2px solid ' + (s.color === h ? '#e9eaec' : '#2a2e35') };
+    });
+    var lives = [['screen', 'Bildschirm-Sampler'], ['audio', 'Audio-Visualizer'], ['wave', 'Farbwelle'], ['dpi', 'DPI-Farben']].map(function (l) { return { label: l[1], style: self.choice(s.live === l[0]), pick: set({ live: l[0] }) }; });
+    var areaList = [['whole', 'Ganzer Bildschirm'], ['center', 'Mitte (Video)'], ['left', 'Linker Rand'], ['right', 'Rechter Rand'], ['top', 'Oberer Rand'], ['bottom', 'Unterer Rand']];
+    var areasA = areaList.map(function (a) { return { label: a[1], style: self.choice(s.areaA === a[0]), pick: set({ areaA: a[0] }) }; });
+    var areasB = areaList.map(function (a) { return { label: a[1], style: self.choice(s.areaB === a[0]), pick: set({ areaB: a[0] }) }; });
+
+    var dim = function (hex) { return s.effect === 'off' ? '#2a2e35' : hex; };
+    var ledClass = s.effect === 'cycle' ? 'cyc' : (s.effect === 'breathing' ? 'brt' : '');
+    var opacity = (s.bright / 100);
+    var lvlCount = s.levels.length;
+    var dpiLit = function (i) { return i < Math.min(3, s.sel + 1) || s.page !== 'sens' ? dim(s.dpiColor) : '#2a2e35'; };
+
+    var defaults = { G4: 'Zurück', G5: 'Vor', G6: 'DPI-Shift (Sniper)', G7: 'DPI runter', G8: 'DPI hoch', G9: 'Profil-Zyklus', 'Tilt L': 'Scrollen links', 'Tilt R': 'Scrollen rechts', L: 'Linksklick', R: 'Rechtsklick', M: 'Mittelklick' };
+    var key = s.layer + ':' + s.btn;
+    var action = s.binds[key] || (s.layer === 'p' ? defaults[s.btn] : 'Nicht belegt');
+    var assign = function (label) { var b = Object.assign({}, s.binds); b[key] = label; self.setState({ binds: b }); };
+    var groupsDef = [['MAUS', ['Linksklick', 'Rechtsklick', 'Mittelklick', 'Zurück', 'Vor']], ['SCROLLEN', ['Scrollen links', 'Scrollen rechts', 'Scrollen hoch', 'Scrollen runter']], ['EMPFINDLICHKEIT', ['DPI hoch', 'DPI runter', 'DPI-Zyklus', 'DPI Standard', 'DPI-Shift (Sniper)']], ['PROFILE', ['Nächstes Profil', 'Vorheriges Profil', 'Profil-Zyklus', 'G-Shift']]];
+    var groups = groupsDef.map(function (g) { return { title: g[0], items: g[1].map(function (l) { return { label: l, style: self.choice(action === l), pick: function () { assign(l); } }; }) }; });
+    var spots = [['G8', 38, 92], ['G7', 30, 140], ['G9', 225, 168], ['L', 70, 30], ['R', 240, 30], ['M', 225, 76], ['G6', -30, 240], ['G5', -30, 300], ['G4', -30, 352], ['Tilt L', 112, 18], ['Tilt R', 196, 108]];
+    var hotspots = s.page !== 'assign' ? [] : spots.map(function (h) {
+      var on = s.btn === h[0];
+      return { label: h[0], pick: set({ btn: h[0] }), style: 'position:absolute;left:' + h[1] + 'px;top:' + h[2] + 'px;padding:4px 9px;border-radius:12px;font-size:11px;font-weight:600;font-family:JetBrains Mono,monospace;color:' + (on ? '#001018' : '#e9eaec') + ';background:' + (on ? '#14b4ff' : '#1e2126e6') + ';border:1px solid ' + (on ? '#14b4ff' : '#3a3f47') };
+    });
+
+    var pos = function (d) { return Math.log(d / 100) / Math.log(256) * 100; };
+    var dots = s.levels.map(function (d, i) {
+      var on = s.sel === i, red = s.snip === i;
+      return { n: i + 1, label: 'Stufe ' + (i + 1) + ': ' + d + ' DPI', pick: set({ sel: i }), style: 'position:absolute;top:8px;left:calc(' + pos(d).toFixed(1) + '% - 12px);width:24px;height:24px;border-radius:12px;font-size:10px;font-weight:700;color:' + (on ? '#001018' : '#e9eaec') + ';background:' + (on ? '#14b4ff' : '#1e2126') + ';border:2px solid ' + (red ? '#ff6b70' : (on ? '#14b4ff' : '#9aa0a9')) };
+    });
+    var levels = s.levels.map(function (d, i) {
+      return { n: i + 1, dpi: d, pick: set({ sel: i }),
+        labelStyle: 'width:64px;text-align:left;background:transparent;border:none;font-size:12px;padding:0;color:' + (s.sel === i ? '#14b4ff' : '#c9ccd1'),
+        defStyle: self.pill(s.def === i, false), snipStyle: self.pill(s.snip === i, true), mkDefault: set({ def: i }), mkSniper: set({ snip: i }),
+        remove: function () { if (s.levels.length > 1) { var l = s.levels.slice(); l.splice(i, 1); self.setState({ levels: l, sel: 0, def: 0, snip: 0 }); } } };
+    });
+    var addLevel = function () { if (s.levels.length < 5) { var l = s.levels.slice(); l.push(Math.min(25600, l[l.length - 1] * 2)); self.setState({ levels: l }); } };
+    var rates = [125, 250, 500, 1000].map(function (r) { return { label: r + ' Hz', style: self.choice(s.rate === r).replace('text-align:left', 'text-align:center'), pick: set({ rate: r }) }; });
+
+    var slotData = [['Profile 1', '1000 Hz · 1200 / 2400 / 3200 / 6400 DPI'], ['Profile 2', '1000 Hz · 400 / 1600 / 2400 / 6400 DPI'], ['Profile 3', '500 Hz · 2800 DPI'], ['Profile 4', '1000 Hz · 3200 DPI'], ['Profile 5', '1000 Hz · 6400 DPI']];
+    var slots = slotData.map(function (d, i) {
+      var on = s.slot === i + 1;
+      return { n: i + 1, name: d[0], info: d[1], badge: on ? 'AKTIV' : '', cycle: s.cycle[i],
+        toggle: function () { var c = s.cycle.slice(); c[i] = !c[i]; self.setState({ cycle: c }); }, activate: set({ slot: i + 1 }),
+        cardStyle: 'background:#1e2126;border:1px solid ' + (on ? '#14b4ff' : '#2a2e35') + ';border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px' };
+    });
+
+    var macroDef = [['Kopieren + Einfügen', 'Auf der Maus', [['↓ Strg + C', '50 ms'], ['↑ Strg + C', ''], ['Warten', '120 ms'], ['↓ Strg + V', '50 ms'], ['↑ Strg + V', '']]],
+      ['E-Mail-Signatur', 'App · Text tippen', [['Text', '„Viele Grüße …“'], ['Enter', '30 ms']]],
+      ['Schnellfeuer', 'App · wiederholen solange gehalten', [['↓ Linksklick', '20 ms'], ['↑ Linksklick', ''], ['Warten', '40 ms']]]];
+    var macros = macroDef.map(function (m, i) { return { name: m[0], where: m[1], pick: set({ macro: i }), style: self.choice(s.macro === i) + ';display:flex;flex-direction:column;gap:3px' }; });
+    var macroSteps = macroDef[s.macro][2].map(function (x) { return { a: x[0], b: x[1] }; });
+    var rules = [['YouTube läuft', 'Rot'], ['Titel enthält „One Piece“', 'Orange atmen · Slot 3'], ['Ein Steam-Spiel läuft', 'Farben vom Cover · Slot 1'], ['Counter-Strike 2 läuft', 'Spielgesteuert: Leben, Bombe']].map(function (r) { return { when: r[0], then: r[1] }; });
+    var toggleNames = ['Mit Windows starten', 'Beim Schließen in den Infobereich', 'DPI-Popup anzeigen', 'Nach Updates suchen'];
+    var toggles = toggleNames.map(function (t, i) { return { label: t, on: s.toggles[i], toggle: function () { var x = s.toggles.slice(); x[i] = !x[i]; self.setState({ toggles: x }); } }; });
+
+    return {
+      p: p, go: go, rs: rs, slot: s.slot, slotName: 'PROFILE ' + s.slot,
+      dpiChip: s.levels[Math.min(s.sel, lvlCount - 1)] + ' DPI · STUFE ' + (Math.min(s.sel, lvlCount - 1) + 1) + '/' + lvlCount,
+      tabOnboard: set({ ltab: 'onboard' }), tabLive: set({ ltab: 'live' }), tabA: this.tab(s.ltab === 'onboard'), tabB: this.tab(s.ltab === 'live'),
+      ltabOnboard: s.ltab === 'onboard', ltabLive: s.ltab === 'live', zones: zones, effects: effects, swatches: swatches, color: s.color, bright: s.bright,
+      setBright: function (e) { self.setState({ bright: Number(e.target.value) }); }, lives: lives, liveOff: set({ live: '' }), areasA: areasA, areasB: areasB,
+      ledClass: ledClass, ledOpacity: Math.max(0.25, opacity), dpiC1: dpiLit(0), dpiC2: dpiLit(1), dpiC3: dpiLit(2), logoC: dim(s.logoColor),
+      layerPrimary: set({ layer: 'p' }), layerShift: set({ layer: 'g' }), tabP: this.tab(s.layer === 'p'), tabG: this.tab(s.layer === 'g'),
+      btnTitle: s.btn + (s.layer === 'g' ? ' · G-Shift-Ebene' : ' · Primär'), btnAction: action,
+      restoreBtn: function () { var b = Object.assign({}, s.binds); delete b[key]; self.setState({ binds: b }); }, disableBtn: function () { assign('Deaktiviert'); },
+      groups: groups, hotspots: hotspots, dots: dots, levels: levels, addLevel: addLevel, rates: rates, slots: slots,
+      macros: macros, macroSteps: macroSteps, macroName: macroDef[s.macro][0], rules: rules, toggles: toggles,
+      showMouse: s.page !== 'prof',
+      statusLeft: names[s.page] + (s.page === 'light' && s.ltab === 'live' ? ' · LIVE-EFFEKTE' : ''),
+      statusRight: 'Backup dieser Sitzung: vor der ersten Änderung'
+    };
+  }
+}
+</script>
+</body>
+</html>

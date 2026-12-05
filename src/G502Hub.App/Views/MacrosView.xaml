@@ -1,0 +1,19 @@
+<UserControl x:Class="G502Hub.App.Views.MacrosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Makros" Style="{StaticResource Title}"/>
+        <TextBlock Style="{StaticResource MutedText}"
+                   Text="Ein Makro ist eine Folge von Tasten, Text, Klicks und Pausen. Hier baust oder nimmst du es auf; unter Zuweisungen › MAKROS legst du es auf eine Taste der Maus."/>
+        <TextBlock Text="DEINE MAKROS" Style="{StaticResource Heading}"/>
+        <ItemsControl ItemsSource="{Binding MacroList}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}" Margin="0,0,0,6"/></DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="{Binding GuideButtonText}" Command="{Binding ToggleGuideCommand}" AutomationProperties.AutomationId="MacroGuide" Margin="0,0,0,14"
+                ToolTip="Ausführliche Anleitung zu Makros rechts anzeigen"/>
+        <Button Style="{StaticResource Primary}" Content="+ Neues Makro" Command="{Binding NewMacroCommand}" AutomationProperties.AutomationId="NewMacro" Margin="0,4,0,0"
+                ToolTip="Ein leeres Makro anlegen und rechts bearbeiten"/>
+    </StackPanel>
+</UserControl>

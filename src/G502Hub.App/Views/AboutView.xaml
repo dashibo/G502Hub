@@ -1,0 +1,12 @@
+<UserControl x:Class="G502Hub.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Über G502 Hub" Style="{StaticResource Title}"/>
+        <TextBlock Style="{StaticResource MutedText}" Foreground="#C9CCD1"
+                   Text="Inoffizielle, quelloffene G HUB-Alternative für Windows 11. Port von g502-hub (Linux, Ahmedxsaad). Lizenz GPL-3.0. Keine Telemetrie, kein Konto, keine Netzwerkzugriffe."/>
+        <TextBlock Text="GERÄT" Style="{StaticResource Heading}" Margin="0,18,0,8"/>
+        <TextBlock Text="{Binding AboutText}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="#C9CCD1" TextWrapping="Wrap" LineHeight="18"/>
+        <Button Content="Infos für Fehlerbericht kopieren" Command="{Binding CopyDebugInfoCommand}" Margin="0,14,0,0"/>
+    </StackPanel>
+</UserControl>

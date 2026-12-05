@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- Version of the app; a release tag "v0.4.0" builds this as 0.4.0 (see .github/workflows/release.yml) -->
+    <Version>0.4.0</Version>
+    <Product>G502 Hub</Product>
+    <Copyright>GPL-3.0</Copyright>
+    <!-- GitHub repository ("owner/name") whose releases the update check looks at -->
+    <UpdateRepo>dashibo/G502Hub</UpdateRepo>
+  </PropertyGroup>
+</Project>

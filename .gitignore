@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+# clone of the Linux original, only used as reference while porting
+_reference/
+# screenshots of the Linux app, used as reference while porting
+pics/

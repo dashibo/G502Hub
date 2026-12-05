@@ -1,0 +1,162 @@
+<UserControl x:Class="G502Hub.App.Views.LightingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Beleuchtung" Style="{StaticResource Title}"/>
+        <Border BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Style="{StaticResource Segment}" Content="AUF DER MAUS" IsChecked="{Binding IsOnboardTab}" GroupName="lt"
+                             AutomationProperties.AutomationId="TabOnboard" ToolTip="Beleuchtung, die in der Maus gespeichert wird"/>
+                <RadioButton Style="{StaticResource Segment}" Content="LIVE-EFFEKTE" IsChecked="{Binding IsLiveTab}" GroupName="lt"
+                             AutomationProperties.AutomationId="TabLive" ToolTip="Effekte, die die App erzeugt, solange sie läuft"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Onboard -->
+        <StackPanel Visibility="{Binding IsOnboardTab, Converter={StaticResource BoolToVis}}">
+            <TextBlock Style="{StaticResource MutedText}" Text="Wird im aktiven Profil gespeichert und läuft ohne App, an jedem PC. Änderungen sind sofort als Vorschau auf der Maus zu sehen."/>
+            <TextBlock Style="{StaticResource MutedText}" Foreground="{StaticResource Warn}" Margin="0,6,0,0" Visibility="{Binding IsLiveActive, Converter={StaticResource BoolToVis}}"
+                       Text="Ein Live-Effekt läuft und überdeckt diese Beleuchtung. Gespeichert wird sie trotzdem; sichtbar wird sie, wenn du den Live-Effekt ausschaltest."/>
+            <TextBlock Text="ZONE" Style="{StaticResource Heading}"/>
+            <ItemsControl ItemsSource="{Binding Zones}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="EFFEKT" Style="{StaticResource Heading}"/>
+            <ItemsControl ItemsSource="{Binding Effects}" IsEnabled="{Binding CanEdit}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Visibility="{Binding ShowColor, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="FARBE" Style="{StaticResource Heading}"/>
+                <ItemsControl ItemsSource="{Binding Swatches}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding Pick}" ToolTip="{Binding Label}" Margin="0,0,8,8" Cursor="Hand" AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="{Binding Label, StringFormat=Swatch{0}}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Ellipse Width="30" Height="30" Fill="{Binding Value}" Stroke="#2A2E35" StrokeThickness="2"/>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Visibility="{Binding HasSavedColors, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="EIGENE FARBEN" Style="{StaticResource Heading}" Margin="0,4,0,8"/>
+                    <ItemsControl ItemsSource="{Binding SavedColors}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding Pick}" ToolTip="{Binding Tooltip}" Margin="0,0,8,8" Cursor="Hand" AutomationProperties.Name="{Binding Label}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Farbe entfernen" Command="{Binding PlacementTarget.Tag.RemoveSavedColorCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding Label}"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                    <Button.Tag><Binding Path="DataContext" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/></Button.Tag>
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Width="30" Height="30" CornerRadius="6" Background="{Binding Value}" BorderBrush="#2A2E35" BorderThickness="2"/>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <TextBlock Text="FARBTON" Style="{StaticResource Heading}" Margin="0,4,0,6" ToolTip="Die Grundfarbe, einmal rund um den Farbkreis"/>
+                <Grid Height="22">
+                    <Border CornerRadius="4" Height="10" VerticalAlignment="Center">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#FF0000" Offset="0"/><GradientStop Color="#FFFF00" Offset="0.167"/>
+                                <GradientStop Color="#00FF00" Offset="0.333"/><GradientStop Color="#00FFFF" Offset="0.5"/>
+                                <GradientStop Color="#0000FF" Offset="0.667"/><GradientStop Color="#FF00FF" Offset="0.833"/>
+                                <GradientStop Color="#FF0000" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Slider Minimum="0" Maximum="360" Value="{Binding Hue, Delay=120}" VerticalAlignment="Center" Background="Transparent" AutomationProperties.Name="Farbton"/>
+                </Grid>
+                <DockPanel Margin="0,8,0,0">
+                    <TextBlock Text="Sättigung" Style="{StaticResource MutedText}" Width="74" VerticalAlignment="Center" ToolTip="Wie kräftig die Farbe ist: 0 % = weiß"/>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Saturation, StringFormat={}{0:0} %}" Style="{StaticResource MutedText}" Width="40" TextAlignment="Right"/>
+                    <Slider Minimum="0" Maximum="100" Value="{Binding Saturation, Delay=120}" AutomationProperties.Name="Sättigung"/>
+                </DockPanel>
+                <DockPanel Margin="0,4,0,8">
+                    <TextBlock Text="Helligkeit" Style="{StaticResource MutedText}" Width="74" VerticalAlignment="Center" ToolTip="Wie hell die Farbe ist: 0 % = aus"/>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Value, StringFormat={}{0:0} %}" Style="{StaticResource MutedText}" Width="40" TextAlignment="Right"/>
+                    <Slider Minimum="0" Maximum="100" Value="{Binding Value, Delay=120}" AutomationProperties.Name="Farbhelligkeit"/>
+                </DockPanel>
+                <DockPanel Margin="0,4,0,0">
+                    <Button DockPanel.Dock="Right" Content="Farbe merken" Command="{Binding SaveColorCommand}" Margin="8,0,0,0" Padding="10,6" FontSize="12" ToolTip="Diese Farbe unter EIGENE FARBEN ablegen"/>
+                    <TextBlock Text="Hex" Style="{StaticResource MutedText}" Width="34" VerticalAlignment="Center"/>
+                    <Border DockPanel.Dock="Right" Width="34" Height="32" CornerRadius="4" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                            Background="{Binding ColorBrush}" Margin="8,0,0,0"/>
+                    <TextBox Text="{Binding ColorHex, UpdateSourceTrigger=LostFocus}" FontFamily="{StaticResource MonoFont}" ToolTip="Farbe als #RRGGBB, z. B. #FF8800. Enter oder Feld verlassen übernimmt."/>
+                </DockPanel>
+            </StackPanel>
+
+            <StackPanel Visibility="{Binding ShowSpeed, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding CanEdit}">
+                <DockPanel Margin="0,14,0,4">
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource MutedText}" Text="{Binding PeriodSeconds, StringFormat={}{0:0.#} s}"/>
+                    <TextBlock Text="Dauer eines Durchlaufs" Style="{StaticResource MutedText}" ToolTip="Wie lange ein Atemzug bzw. ein Farbdurchlauf dauert"/>
+                </DockPanel>
+                <Slider Minimum="1" Maximum="20" Value="{Binding PeriodSeconds, Delay=250}" IsSnapToTickEnabled="True" TickFrequency="0.5"/>
+            </StackPanel>
+            <StackPanel Visibility="{Binding ShowBrightness, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding CanEdit}">
+                <DockPanel Margin="0,14,0,4">
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource MutedText}" Text="{Binding Brightness, StringFormat={}{0} %}"/>
+                    <TextBlock Text="Helligkeit" Style="{StaticResource MutedText}"/>
+                </DockPanel>
+                <Slider Minimum="1" Maximum="100" Value="{Binding Brightness, Delay=250}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Live -->
+        <StackPanel Visibility="{Binding IsLiveTab, Converter={StaticResource BoolToVis}}">
+            <TextBlock Style="{StaticResource MutedText}" Text="Live-Effekte erzeugt die App, solange sie läuft – auch im Infobereich. Es wird nichts in die Maus geschrieben: Beim Ausschalten oder Beenden kommt die gespeicherte Beleuchtung zurück."/>
+            <TextBlock Text="EFFEKT" Style="{StaticResource Heading}"/>
+            <ItemsControl ItemsSource="{Binding LiveEffects}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}" AutomationProperties.AutomationId="{Binding Value, StringFormat=Live{0}}"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Ausschalten" Command="{Binding LiveOffCommand}" AutomationProperties.AutomationId="LiveOff" ToolTip="Live-Effekt beenden, die gespeicherte Beleuchtung kommt zurück" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding LiveStatus}" Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
+
+            <StackPanel Visibility="{Binding ShowScreenOptions, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="DPI-LEISTE FOLGT" Style="{StaticResource Heading}" ToolTip="Welcher Teil des Bildschirms auf den drei LEDs links erscheint"/>
+            <ItemsControl ItemsSource="{Binding ScreenAreasDpi}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+                <TextBlock Text="LOGO FOLGT" Style="{StaticResource Heading}" ToolTip="Welcher Teil des Bildschirms auf dem Logo erscheint"/>
+            <ItemsControl ItemsSource="{Binding ScreenAreasLogo}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+                <TextBlock Style="{StaticResource MutedText}" Text="„Mitte (Video)“ passt zu Filmen mit schwarzen Balken. Geschützte Videos (z. B. Netflix im Browser) erscheinen schwarz."/>
+            </StackPanel>
+
+            <StackPanel Visibility="{Binding ShowAudioOptions, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="DARSTELLUNG" Style="{StaticResource Heading}"/>
+            <ItemsControl ItemsSource="{Binding AudioModes}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+                <TextBlock Style="{StaticResource MutedText}" Text="Hört nur mit, was Windows gerade abspielt. Es wird nichts aufgenommen oder gesendet."/>
+            </StackPanel>
+
+            <StackPanel Visibility="{Binding IsLiveActive, Converter={StaticResource BoolToVis}}">
+                <DockPanel Margin="0,14,0,4">
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource MutedText}" Text="{Binding LiveBrightness, StringFormat={}{0} %}"/>
+                    <TextBlock Text="Helligkeit" Style="{StaticResource MutedText}" ToolTip="Gilt für alle Live-Effekte"/>
+                </DockPanel>
+                <Slider Minimum="5" Maximum="100" Value="{Binding LiveBrightness, Delay=200}" IsSnapToTickEnabled="True" TickFrequency="5"/>
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

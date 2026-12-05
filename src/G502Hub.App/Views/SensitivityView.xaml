@@ -1,0 +1,105 @@
+<UserControl x:Class="G502Hub.App.Views.SensitivityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel IsEnabled="{Binding CanEdit}">
+        <TextBlock Text="Empfindlichkeit" Style="{StaticResource Title}"/>
+        <TextBlock Style="{StaticResource MutedText}" Text="DPI bestimmt, wie weit der Zeiger bei gleicher Handbewegung fährt: mehr DPI = schneller. Bis zu 5 Stufen von 100 bis 25.600."/>
+
+        <TextBlock Text="{Binding SelectedLevelText}" FontWeight="SemiBold" Margin="0,16,0,6"/>
+        <Slider Minimum="0" Maximum="100" Value="{Binding TrackValue}" ToolTip="Wert der ausgewählten Stufe. Beim Ziehen folgt der Sensor sofort, gespeichert wird beim Loslassen."/>
+        <Grid Margin="0,2,0,0">
+            <TextBlock Text="100" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource Muted}" HorizontalAlignment="Left"/>
+            <TextBlock Text="1600" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
+            <TextBlock Text="25.600" FontFamily="{StaticResource MonoFont}" FontSize="10" Foreground="{StaticResource Muted}" HorizontalAlignment="Right"/>
+        </Grid>
+
+        <TextBlock Text="DPI-STUFEN" Style="{StaticResource Heading}"/>
+        <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="12,10">
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="18">
+                    <Run Text="Standard" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/><Run Text=": mit dieser Stufe startet die Maus (Einstecken, Profilwechsel)." Foreground="#C9CCD1"/>
+                </TextBlock>
+                <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="18" Margin="0,4,0,0">
+                    <Run Text="Sniper" Foreground="{StaticResource Danger}" FontWeight="SemiBold"/><Run Text=": gilt nur, solange die Sniper-Taste gehalten wird – zum präzisen Zielen." Foreground="#C9CCD1"/>
+                </TextBlock>
+                <TextBlock Text="{Binding SniperHint}" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                <TextBlock Text="{Binding DpiButtonsHint}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                <TextBlock Text="Klick auf eine Zeile schaltet die Maus sofort auf diese Stufe." Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding DpiLevels}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,0,0,6" Padding="6,4" CornerRadius="6" BorderThickness="1" Cursor="Hand"
+                            MouseLeftButtonDown="Row_MouseLeftButtonDown">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource AccentBg}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="✕" Command="{Binding Remove}" ToolTip="Diese Stufe entfernen" AutomationProperties.Name="Stufe entfernen" AutomationProperties.AutomationId="{Binding Index, StringFormat=Remove{0}}" Background="Transparent" BorderBrush="Transparent" Padding="6,4"/>
+                        <Button DockPanel.Dock="Right" Command="{Binding MakeSniper}" ToolTip="Zur Sniper-Stufe machen: gilt, solange die Sniper-Taste gehalten wird" AutomationProperties.Name="Sniper" AutomationProperties.AutomationId="{Binding Index, StringFormat=Sniper{0}}" Padding="8,5" Margin="4,0,0,0" FontSize="12">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSniper}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource Danger}"/>
+                                            <Setter Property="Foreground" Value="{StaticResource Danger}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="Sniper" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </Button>
+                        <Button DockPanel.Dock="Right" Command="{Binding MakeDefault}" ToolTip="Zur Standard-Stufe machen: mit ihr startet die Maus" AutomationProperties.Name="Standard" AutomationProperties.AutomationId="{Binding Index, StringFormat=Default{0}}" Padding="8,5" Margin="4,0,0,0" FontSize="12">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock Text="Standard" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </Button>
+                        <Button DockPanel.Dock="Left" Command="{Binding Select}" ToolTip="Maus jetzt auf diese Stufe schalten" AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="{Binding Index, StringFormat=Level{0}}" Background="Transparent" BorderBrush="Transparent" Padding="0,5" Width="62"
+                                HorizontalContentAlignment="Left">
+                            <TextBlock Text="{Binding Label}" FontSize="12">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Button>
+                        <TextBox Text="{Binding DpiText, UpdateSourceTrigger=LostFocus}" ToolTip="DPI (50er-Schritte), Enter übernimmt"
+                                 GotKeyboardFocus="Value_GotKeyboardFocus" AutomationProperties.AutomationId="{Binding Index, StringFormat=Dpi{0}}" KeyDown="Value_KeyDown"/>
+                    </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="+ Stufe hinzufügen" Command="{Binding AddLevelCommand}" Margin="0,4,0,0"/>
+
+        <TextBlock Text="ABFRAGERATE" Style="{StaticResource Heading}" ToolTip="Wie oft pro Sekunde die Maus ihre Position an den PC meldet"/>
+        <ItemsControl ItemsSource="{Binding Rates}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate><Button Style="{StaticResource Choice}" Content="{Binding Label}" Command="{Binding Pick}" HorizontalContentAlignment="Center" Padding="4,9" AutomationProperties.AutomationId="{Binding Value, StringFormat=Rate{0}}"/></DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Style="{StaticResource MutedText}" Text="Wie oft pro Sekunde die Maus ihre Position meldet. 1000 Hz reagiert am schnellsten, niedrigere Raten sparen etwas CPU."/>
+    </StackPanel>
+</UserControl>

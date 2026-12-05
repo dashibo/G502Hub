@@ -1,0 +1,53 @@
+# Builds G502Hub.exe and publishes it as a GitHub release when a version tag is pushed:
+#   git tag v0.5.0
+#   git push origin v0.5.0
+# The release gets G502Hub.exe and G502Hub.exe.sha256; the update check in the app needs both.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v') -replace '[-+].*$', ''
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Unit tests
+        run: dotnet test tests/G502Hub.Core.Tests -c Release
+
+      - name: Build G502Hub.exe
+        run: >
+          dotnet publish src/G502Hub.App -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:UpdateRepo=${{ github.repository }}
+          -o dist
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/G502Hub.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  G502Hub.exe" | Out-File -Encoding ascii -NoNewline dist/G502Hub.exe.sha256
+          "SHA-256: $hash"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create "${{ github.ref_name }}" dist/G502Hub.exe dist/G502Hub.exe.sha256 --title "G502 Hub ${{ steps.version.outputs.version }}" --generate-notes

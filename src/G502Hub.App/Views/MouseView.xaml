@@ -1,0 +1,128 @@
+<UserControl x:Class="G502Hub.App.Views.MouseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Storyboard x:Key="Breathe" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.2" Duration="0:0:1.6"/>
+        </Storyboard>
+    </UserControl.Resources>
+
+    <Grid Width="340" Height="520" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="300" Height="460">
+                <Path Data="M150 0V22" Stroke="#2A2E35" StrokeThickness="3"/>
+                <Path Data="M150 22C96 22 72 58 64 118L48 186C30 200 22 226 30 252C38 278 40 300 46 318C60 386 96 444 150 448C206 444 242 380 254 306C264 258 262 214 252 184L238 118C230 58 204 22 150 22Z"
+                      Stroke="#3A3F47" StrokeThickness="1.5">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#2B2F36" Offset="0"/>
+                            <GradientStop Color="#15171B" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+                <Path Data="M150 24V178M66 184Q150 206 236 184" Stroke="#0B0C0E" StrokeThickness="2.5"/>
+                <Path Data="M76 66L96 60L100 132L80 140Z" Fill="#1D2025" Stroke="#3A3F47"/>
+                <Path Data="M78 72L94 68M80 104L96 100" Stroke="#0B0C0E" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="137" Canvas.Top="62" Width="26" Height="74" RadiusX="11" RadiusY="11" Fill="#2C3036" Stroke="#4A5059"/>
+                <Path Data="M139 72h22M139 80h22M139 88h22M139 96h22M139 104h22M139 112h22M139 120h22M139 128h22" Stroke="#1A1C20" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="142" Canvas.Top="146" Width="16" Height="16" RadiusX="3" RadiusY="3" Fill="#1D2025" Stroke="#4A5059"/>
+                <Path Data="M34 214L50 206L52 248L36 252Z" Fill="#3A1F24" Stroke="#5A2F36"/>
+                <Path Data="M30 262L46 258L50 288L34 292ZM34 298L50 294L54 322L40 326Z" Fill="#1D2025" Stroke="#3A3F47"/>
+
+                <!-- Buttons as glow shapes: lit while held on the real mouse (button spy) -->
+                <Canvas x:Name="Presses" IsHitTestVisible="False">
+                    <Canvas.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Opacity="0.9" Color="#3DDC84"/></Canvas.Effect>
+                    <Path x:Name="Press0" Data="M150 24V176Q108 188 66 183L64 118C72 58 96 24 150 24Z" Fill="#553DDC84" Stroke="#3DDC84" StrokeThickness="1.5" Opacity="0"/>
+                    <Path x:Name="Press1" Data="M150 24V176Q192 188 236 183L238 118C230 58 204 24 150 24Z" Fill="#553DDC84" Stroke="#3DDC84" StrokeThickness="1.5" Opacity="0"/>
+                    <Rectangle x:Name="Press2" Canvas.Left="137" Canvas.Top="62" Width="26" Height="74" RadiusX="11" RadiusY="11" Fill="#883DDC84" Stroke="#3DDC84" StrokeThickness="2" Opacity="0"/>
+                    <Path x:Name="Press3" Data="M34 298L50 294L54 322L40 326Z" Fill="#AA3DDC84" Stroke="#3DDC84" StrokeThickness="2" Opacity="0"/>
+                    <Path x:Name="Press4" Data="M30 262L46 258L50 288L34 292Z" Fill="#AA3DDC84" Stroke="#3DDC84" StrokeThickness="2" Opacity="0"/>
+                    <Path x:Name="Press5" Data="M34 214L50 206L52 248L36 252Z" Fill="#AA3DDC84" Stroke="#3DDC84" StrokeThickness="2" Opacity="0"/>
+                    <Path x:Name="Press6" Data="M78 102L98 97L100 132L80 140Z" Fill="#AA3DDC84" Stroke="#3DDC84" StrokeThickness="2" Opacity="0"/>
+                    <Path x:Name="Press7" Data="M76 66L96 60L98 97L78 102Z" Fill="#AA3DDC84" Stroke="#3DDC84" StrokeThickness="2" Opacity="0"/>
+                    <Rectangle x:Name="Press8" Canvas.Left="142" Canvas.Top="146" Width="16" Height="16" RadiusX="3" RadiusY="3" Fill="#AA3DDC84" Stroke="#3DDC84" StrokeThickness="2" Opacity="0"/>
+                    <Path x:Name="Press9" Data="M168 90L180 99L168 108Z" Fill="#3DDC84" Opacity="0"/>
+                    <Path x:Name="Press10" Data="M132 90L120 99L132 108Z" Fill="#3DDC84" Opacity="0"/>
+                </Canvas>
+
+                <!-- DPI LEDs (zone 0) -->
+                <Canvas x:Name="DpiLeds">
+                    <Canvas.Style>
+                        <Style TargetType="Canvas">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DpiLedBreathing}" Value="True">
+                                    <DataTrigger.EnterActions><BeginStoryboard x:Name="b1" Storyboard="{StaticResource Breathe}"/></DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="b1"/></DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Canvas.Style>
+                    <Rectangle Canvas.Left="60" Canvas.Top="204" Width="7" Height="12" RadiusX="2" RadiusY="2" Fill="{Binding DpiLedFill, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                    <Rectangle Canvas.Left="62" Canvas.Top="222" Width="7" Height="12" RadiusX="2" RadiusY="2" Fill="{Binding DpiLedFill, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                    <Rectangle Canvas.Left="64" Canvas.Top="240" Width="7" Height="12" RadiusX="2" RadiusY="2" Fill="{Binding DpiLedFill, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                    <Canvas.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Opacity="0.9" Color="{Binding DpiLedFill.Color, RelativeSource={RelativeSource AncestorType=UserControl}}"/></Canvas.Effect>
+                </Canvas>
+
+                <!-- Logo (zone 1): an original hexagon mark, not the manufacturer's logo -->
+                <Path x:Name="Logo" Data="M150 312L170 323.5V346.5L150 358L130 346.5V323.5Z" StrokeThickness="5" StrokeLineJoin="Round"
+                      Stroke="{Binding LogoFill, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                    <Path.Style>
+                        <Style TargetType="Path">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LogoBreathing}" Value="True">
+                                    <DataTrigger.EnterActions><BeginStoryboard x:Name="b2" Storyboard="{StaticResource Breathe}"/></DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="b2"/></DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Path.Style>
+                    <Path.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="18" Opacity="0.9" Color="{Binding LogoFill.Color, RelativeSource={RelativeSource AncestorType=UserControl}}"/></Path.Effect>
+                </Path>
+            </Canvas>
+        </Viewbox>
+
+        <!-- Button hotspots (assignments page) -->
+        <ItemsControl ItemsSource="{Binding Hotspots}" Visibility="{Binding ShowHotspots, Converter={StaticResource BoolToVis}}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemContainerStyle>
+                <Style TargetType="ContentPresenter">
+                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding LeftSide}" Value="True">
+                            <Setter Property="Canvas.Left" Value="NaN"/>
+                            <Setter Property="Canvas.Right" Value="{Binding Right}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ItemsControl.ItemContainerStyle>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Command="{Binding Pick}" ToolTip="{Binding Tooltip}" AutomationProperties.Name="{Binding Text}" Padding="9,3" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Background" Value="#E61E2126"/>
+                                <Setter Property="BorderBrush" Value="#3A3F47"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource Accent}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                        <Setter Property="Foreground" Value="#001018"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsPressed}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource Ok}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Ok}"/>
+                                        <Setter Property="Foreground" Value="#00180A"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</UserControl>

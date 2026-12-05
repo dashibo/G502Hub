@@ -1,0 +1,61 @@
+<UserControl x:Class="G502Hub.App.Views.SlotsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,24">
+        <StackPanel>
+            <TextBlock Text="Onboard-Speicher" Style="{StaticResource Title}" Margin="0,0,0,4"/>
+            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,14"
+                       Text="Diese 5 Profile liegen in der Maus und funktionieren an jedem PC. G9 schaltet zwischen den aufgenommenen um."/>
+            <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,14" Foreground="{StaticResource Warn}"
+                       Text="Die Maus läuft mit ihren Werksprofilen; die Nutzer-Slots unten sind ungültig. Links „Nutzerprofile einrichten“."
+                       Visibility="{Binding RomActive, Converter={StaticResource BoolToVis}}"/>
+            <ItemsControl ItemsSource="{Binding Slots}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,12,12">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Accent}"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding IsValid}" Value="False"><Setter Property="Opacity" Value="0.6"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="AKTIV" Foreground="{StaticResource Accent}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                               FontWeight="SemiBold" Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Heading}" Margin="0"/>
+                                </DockPanel>
+                                <DockPanel Margin="0,8,0,8" IsEnabled="{Binding IsValid}">
+                                    <Button DockPanel.Dock="Right" Content="Umbenennen" Command="{Binding Rename}" ToolTip="Den eingetippten Namen in der Maus speichern" Padding="8,5" FontSize="12" Margin="6,0,0,0"/>
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="24"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding Info}" FontSize="12" Foreground="#C9CCD1" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding LedInfo}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
+                                <CheckBox Content="Im G9-Zyklus" ToolTip="G9 (die kleine Taste hinter dem Mausrad) schaltet nur durch angehakte Profile" IsChecked="{Binding InCycle}" Command="{Binding ToggleCycle}" Margin="0,8,0,8" IsEnabled="{Binding IsValid}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource Primary}" Content="Aktivieren" ToolTip="Die Maus nutzt ab sofort dieses Profil" Command="{Binding Activate}" Padding="12,6" FontSize="12"/>
+                                    <Button Content="Mehr ▾" Click="More_Click" Margin="6,0,0,0" Padding="10,6" FontSize="12" ToolTip="Exportieren, importieren, kopieren, zurücksetzen">
+                                        <Button.ContextMenu>
+                                            <ContextMenu ItemsSource="{Binding Actions}">
+                                                <ContextMenu.ItemContainerStyle>
+                                                    <Style TargetType="MenuItem">
+                                                        <Setter Property="Header" Value="{Binding Label}"/>
+                                                        <Setter Property="Command" Value="{Binding Command}"/>
+                                                        <Setter Property="ToolTip" Value="{Binding Tooltip}"/>
+                                                    </Style>
+                                                </ContextMenu.ItemContainerStyle>
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

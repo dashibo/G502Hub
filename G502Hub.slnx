@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/G502Hub.App/G502Hub.App.csproj" />
+    <Project Path="src/G502Hub.Cli/G502Hub.Cli.csproj" />
+    <Project Path="src/G502Hub.Core/G502Hub.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/G502Hub.Core.Tests/G502Hub.Core.Tests.csproj" />
+  </Folder>
+</Solution>

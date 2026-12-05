@@ -1,0 +1,148 @@
+﻿<Window x:Class="G502Hub.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:G502Hub.App.Views"
+        Title="G502 Hub" Width="1280" Height="820" MinWidth="1100" MinHeight="700"
+        Background="{StaticResource Bg}" FontFamily="{StaticResource UiFont}" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top bar -->
+        <Border BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="20,0" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding DeviceName}" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Ellipse Width="8" Height="8" Margin="0,0,6,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource Danger}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected}" Value="True"><Setter Property="Fill" Value="{StaticResource Ok}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{Binding ConnectionText}" Style="{StaticResource MutedText}"/>
+                    <Button Content="Neu verbinden" Command="{Binding RefreshCommand}" Padding="10,4" Margin="12,0,0,0" FontSize="12"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" ToolTip="Aktuelle DPI und Stufe">
+                    <TextBlock Text="{Binding DpiChip}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold"/>
+                </Border>
+                <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" ToolTip="Aktives Profil in der Maus">
+                    <TextBlock Text="{Binding ProfileChip}" FontFamily="{StaticResource MonoFont}" FontSize="11" FontWeight="SemiBold"/>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="88"/>
+                <ColumnDefinition Width="370"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation rail -->
+            <Border BorderBrush="{StaticResource Border}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="0,6,0,6">
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <RadioButton Style="{StaticResource RailButton}" Content="EINSTELL." ToolTip="Einstellungen der App" Command="{Binding NavigateCommand}" CommandParameter="settings" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=settings}"
+                                     Tag="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2l1.5 3l3.3-.7l.7 3.3l3 1.5l-1.6 2.9l1.6 2.9l-3 1.5l-.7 3.3l-3.3-.7L12 22l-1.5-3l-3.3.7l-.7-3.3l-3-1.5L5.1 12L3.5 9.1l3-1.5l.7-3.3l3.3.7z"/>
+                        <RadioButton Style="{StaticResource RailButton}" Content="INFO" ToolTip="Gerät, Firmware, Fehlerbericht" Command="{Binding NavigateCommand}" CommandParameter="about" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=about}"
+                                     Tag="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7v1"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <RadioButton Style="{StaticResource RailButton}" Content="LIGHTSYNC" ToolTip="Beleuchtung von DPI-Leiste und Logo" Command="{Binding NavigateCommand}" CommandParameter="light" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=light}"
+                                     Tag="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>
+                        <RadioButton Style="{StaticResource RailButton}" Content="ZUWEISUNG" ToolTip="Was jede Taste der Maus tut" Command="{Binding NavigateCommand}" CommandParameter="assign" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=assign}"
+                                     Tag="M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 3v6"/>
+                        <RadioButton Style="{StaticResource RailButton}" Content="DPI" ToolTip="Empfindlichkeit, Sniper-Stufe, Abfragerate" Command="{Binding NavigateCommand}" CommandParameter="sens" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=sens}"
+                                     Tag="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4M12 2v4M12 18v4M2 12h4M18 12h4"/>
+                        <RadioButton Style="{StaticResource RailButton}" Content="PROFILE" ToolTip="Die 5 Profile in der Maus und Backups" Command="{Binding NavigateCommand}" CommandParameter="prof" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=prof}"
+                                     Tag="M4 4h16v4H4zM4 10h16v4H4zM4 16h16v4H4z"/>
+                        <RadioButton Style="{StaticResource RailButton}" Content="MAKROS" ToolTip="Makros bauen, aufnehmen und verwalten" Command="{Binding NavigateCommand}" CommandParameter="macro" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=macro}"
+                                     Tag="M4 6h10M4 12h7M4 18h10M17 9l4 3l-4 3"/>
+                        <RadioButton Style="{StaticResource RailButton}" Content="SPIELE" ToolTip="Profil und Beleuchtung automatisch wechseln, je nach Spiel oder Programm" Command="{Binding NavigateCommand}" CommandParameter="games" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=games}"
+                                     Tag="M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zM7 10v4M5 12h4M16 11h.01M18 13h.01"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Side panel -->
+            <Border Grid.Column="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Border}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,18,18,24">
+                        <StackPanel>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Background="#2A1D10" BorderBrush="#6B4A1E"
+                                    Visibility="{Binding RomActive, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="Werksprofile aktiv" FontWeight="SemiBold" Foreground="{StaticResource Warn}"/>
+                                    <TextBlock Style="{StaticResource MutedText}" Foreground="#E0C9A8" Margin="0,4,0,8"
+                                               Text="Die Nutzerprofile der Maus sind ungültig, deshalb läuft sie mit ihren Werksprofilen. Zum Speichern eigener Einstellungen die Nutzerprofile einrichten (mit Backup vorher)."/>
+                                    <Button Content="Nutzerprofile einrichten" Command="{Binding InitProfilesCommand}" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Margin="0,0,0,14" Background="#2A1D10" BorderBrush="#6B4A1E">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ConflictWarning}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding ConflictWarning}" Style="{StaticResource MutedText}" Foreground="#E0C9A8"/>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Background="{StaticResource AccentBg}" BorderBrush="{StaticResource Accent}"
+                                    Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Ansehen" Command="{Binding NavigateCommand}" CommandParameter="settings" Padding="10,4" FontSize="12"
+                                            VerticalAlignment="Center" ToolTip="Zu Einstellungen › Updates"/>
+                                    <TextBlock Text="{Binding UpdateBannerText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                </DockPanel>
+                            </Border>
+                            <ContentControl x:Name="SidePanel"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Main area -->
+            <Grid Grid.Column="2" ClipToBounds="True">
+                <Grid.Background>
+                    <RadialGradientBrush Center="0.5,0.45" GradientOrigin="0.5,0.45" RadiusX="0.65" RadiusY="0.65">
+                        <GradientStop Color="#132331" Offset="0"/>
+                        <GradientStop Color="#0E0F12" Offset="1"/>
+                    </RadialGradientBrush>
+                </Grid.Background>
+                <v:MouseView Visibility="{Binding ShowMouse, Converter={StaticResource BoolToVis}}"/>
+                <v:SlotsView Visibility="{Binding ShowSlots, Converter={StaticResource BoolToVis}}"/>
+                <v:MacroEditorView Visibility="{Binding ShowMacroEditor, Converter={StaticResource BoolToVis}}"/>
+                <v:MacroGuideView Visibility="{Binding ShowMacroGuide, Converter={StaticResource BoolToVis}}"/>
+                <v:RulesView Visibility="{Binding ShowRules, Converter={StaticResource BoolToVis}}"/>
+            </Grid>
+        </Grid>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+            <DockPanel Margin="20,0">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding PageTitle}" FontFamily="{StaticResource MonoFont}" FontSize="11"
+                           Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,24,0"/>
+                <TextBlock Text="{Binding Status}" AutomationProperties.AutomationId="Status" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                            <Setter Property="TextWrapping" Value="NoWrap"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="error"><Setter Property="Foreground" Value="{StaticResource Danger}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="ok"><Setter Property="Foreground" Value="{StaticResource Ok}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="warn"><Setter Property="Foreground" Value="{StaticResource Warn}"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
