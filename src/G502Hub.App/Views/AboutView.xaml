@@ -1,12 +1,56 @@
 <UserControl x:Class="G502Hub.App.Views.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!-- Ko-fi cup in the line style of the rail icons (24 × 24 grid) -->
+        <Geometry x:Key="CupOutline">M4 8h12v5.5a5.5 5.5 0 0 1-5.5 5.5h-1A5.5 5.5 0 0 1 4 13.5zM16 9.5h1.5a2.75 2.75 0 0 1 0 5.5H16M8 2.8v2.2M12 2.8v2.2</Geometry>
+        <Geometry x:Key="CupHeart">M10 17l-2.9-2.9a1.85 1.85 0 0 1 2.9-2.3a1.85 1.85 0 0 1 2.9 2.3z</Geometry>
+    </UserControl.Resources>
     <StackPanel>
         <TextBlock Text="Über G502 Hub" Style="{StaticResource Title}"/>
         <TextBlock Style="{StaticResource MutedText}" Foreground="#C9CCD1"
-                   Text="Inoffizielle, quelloffene G HUB-Alternative für Windows 11. Port von g502-hub (Linux, Ahmedxsaad). Lizenz GPL-3.0. Keine Telemetrie, kein Konto, keine Netzwerkzugriffe."/>
-        <TextBlock Text="GERÄT" Style="{StaticResource Heading}" Margin="0,18,0,8"/>
+                   Text="Inoffizielle, quelloffene G HUB-Alternative für Windows 11. Port von g502-hub (Linux, Ahmedxsaad). Lizenz GPL-3.0. Keine Telemetrie, kein Konto; ins Netz geht die App nur für die Update-Prüfung, wenn du sie einschaltest."/>
+
+        <TextBlock Text="UNTERSTÜTZEN" Style="{StaticResource Heading}" Margin="0,18,0,8"/>
+        <Border Style="{StaticResource Card}" Padding="12,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="40" Height="40" CornerRadius="6" Background="{StaticResource AccentBg}" VerticalAlignment="Top" Margin="0,0,12,0">
+                    <Grid Width="24" Height="24">
+                        <Path Data="{StaticResource CupOutline}" Stroke="{StaticResource Accent}" StrokeThickness="1.6"
+                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        <Path Data="{StaticResource CupHeart}" Fill="{StaticResource Accent}"/>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Ko-fi" FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,10"
+                               Text="G502 Hub ist kostenlos und bleibt es. Wenn dir die App gefällt, kannst du die Entwicklung mit einem Kaffee unterstützen."/>
+                    <Button x:Name="Kofi" AutomationProperties.AutomationId="Kofi" AutomationProperties.Name="Auf Ko-fi unterstützen"
+                            HorizontalAlignment="Left" Click="Kofi_Click" ToolTip="Öffnet ko-fi.com/devnull53891 im Browser">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="16" Height="16" Margin="0,0,8,0">
+                                <Viewbox>
+                                    <Grid Width="24" Height="24">
+                                        <Path Data="{StaticResource CupOutline}" Stroke="{StaticResource Text}" StrokeThickness="2"
+                                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Path Data="{StaticResource CupHeart}" Fill="{StaticResource Accent}"/>
+                                    </Grid>
+                                </Viewbox>
+                            </Grid>
+                            <TextBlock Text="Auf Ko-fi unterstützen" VerticalAlignment="Center"/>
+                            <TextBlock Text="↗" Foreground="{StaticResource Muted}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Text="GERÄT" Style="{StaticResource Heading}" Margin="0,24,0,8"/>
         <TextBlock Text="{Binding AboutText}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="#C9CCD1" TextWrapping="Wrap" LineHeight="18"/>
-        <Button Content="Infos für Fehlerbericht kopieren" Command="{Binding CopyDebugInfoCommand}" Margin="0,14,0,0"/>
+        <Button Content="Infos für Fehlerbericht kopieren" Command="{Binding CopyDebugInfoCommand}" Margin="0,14,0,0" HorizontalAlignment="Left"/>
     </StackPanel>
 </UserControl>

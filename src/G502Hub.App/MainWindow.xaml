@@ -51,7 +51,7 @@
                     <StackPanel DockPanel.Dock="Bottom">
                         <RadioButton Style="{StaticResource RailButton}" Content="EINSTELL." ToolTip="Einstellungen der App" Command="{Binding NavigateCommand}" CommandParameter="settings" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=settings}"
                                      Tag="M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2l1.5 3l3.3-.7l.7 3.3l3 1.5l-1.6 2.9l1.6 2.9l-3 1.5l-.7 3.3l-3.3-.7L12 22l-1.5-3l-3.3.7l-.7-3.3l-3-1.5L5.1 12L3.5 9.1l3-1.5l.7-3.3l3.3.7z"/>
-                        <RadioButton Style="{StaticResource RailButton}" Content="INFO" ToolTip="Gerät, Firmware, Fehlerbericht" Command="{Binding NavigateCommand}" CommandParameter="about" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=about}"
+                        <RadioButton Style="{StaticResource RailButton}" Content="INFO" ToolTip="Gerät, Firmware, Fehlerbericht, Unterstützen" Command="{Binding NavigateCommand}" CommandParameter="about" IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=about}"
                                      Tag="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7v1"/>
                     </StackPanel>
                     <StackPanel>

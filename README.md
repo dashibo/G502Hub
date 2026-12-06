@@ -5,6 +5,8 @@ Windows-Port von [Ahmedxsaad/g502-hub](https://github.com/Ahmedxsaad/g502-hub) (
 Native .NET-10/WPF-App, spricht HID++ 2.0 direkt mit der Maus. Keine Logitech-Dienste,
 kein Konto, keine Telemetrie, keine Treiber, kein Admin.
 
+[![Unterstütze mich auf Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/devnull53891)
+
 - Featureliste: [docs/FEATURES.md](docs/FEATURES.md)
 - Programmierplan: [docs/ROADMAP.md](docs/ROADMAP.md)
 - UI-Design (klickbar): https://claude.ai/artifact/Hc8qVJHwuusZzrrinwKz8L · Quellen in [design/canvas](design/canvas)
@@ -110,6 +112,10 @@ design/            UI-Design-Canvas, Screenshots der App
   parallel auf die Maus zugreifen. Die App warnt, wenn sie laufen.
 - Debug-Trace aller HID++-Pakete: `G502HUB_TRACE=1` (CLI, stderr) oder `G502HUB_TRACE_FILE=<datei>` (auch für die App).
 - Eigenheiten der Maus (FW U1 74.00), die der Code berücksichtigt: Antworten kommen manchmal doppelt; `setCurrentProfile` und `memoryWriteEnd` werden ~30 ms später ein zweites Mal beantwortet, Anfragen dazwischen verwirft die Maus; `memoryWrite` meldet einen Blockzähler; im Onboard-Modus lehnt sie `setReportRate` ab.
+
+## Unterstützen
+
+G502 Hub ist kostenlos. Wer die Entwicklung unterstützen möchte: [ko-fi.com/devnull53891](https://ko-fi.com/devnull53891) – der Knopf steht auch in der App unter **INFO**.
 
 ## Lizenz
 
