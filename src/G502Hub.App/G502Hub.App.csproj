@@ -22,6 +22,8 @@
     <!-- only the tray icon comes from Windows Forms; keep its names out of the WPF code -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <Using Include="G502Hub.Core.Localization" />
+    <Using Include="G502Hub.Core.Localization.Loc" Static="true" />
   </ItemGroup>
 
   <ItemGroup>

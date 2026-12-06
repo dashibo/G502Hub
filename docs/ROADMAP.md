@@ -68,8 +68,8 @@ Gilt für jede Phase und jede neue Funktion – eine Funktion ist erst fertig, w
 **Abnahme P1:** Mit angesteckter Maus zeigt die App Firmware, Profile und DPI an; DPI-Änderung,
 Farbänderung und Tastenbelegung überleben ein Ab-/Anstecken und funktionieren ohne laufende App.
 
-### Phase 2 – Komfort & Live-Effekte (umgesetzt bis auf Sprachen)
-Stand: Tray, Autostart, Einzelinstanz, DPI-/Profil-Popup (per Abfrage alle 0,4 s, da die Maus nicht jede Änderung meldet), Wiederverbinden, Live-Effekte (Bildschirm per GDI statt DXGI, Audio per NAudio-WASAPI-Loopback), Farbwähler, Profil-Export/-Import/-Kopie/-Reset, portable EXE. Offen: Lokalisierung DE/EN.
+### Phase 2 – Komfort & Live-Effekte (umgesetzt)
+Stand: Tray, Autostart, Einzelinstanz, DPI-/Profil-Popup (per Abfrage alle 0,4 s, da die Maus nicht jede Änderung meldet), Wiederverbinden, Live-Effekte (Bildschirm per GDI statt DXGI, Audio per NAudio-WASAPI-Loopback), Farbwähler, Profil-Export/-Import/-Kopie/-Reset, portable EXE. Sprachen Deutsch/Englisch (Einstellungen › Sprache, wirkt sofort) später nachgeholt.
 
 - Hot-Plug, Tray, Autostart, DPI-OSD-Popup.
 - Live-Engine (eigener Thread, 30–60 Hz, BUSY-Backoff): Screen-Sampler, Audio-Visualizer, Wave, DPI-Farben.

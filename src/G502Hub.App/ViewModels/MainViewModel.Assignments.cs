@@ -12,7 +12,6 @@ public sealed partial class MainViewModel
     private int _selectedButton = 5;
     private bool _gshiftLayer;
     private string _assignTab = "commands";
-    private string _recordedKeyText = "Klicken und Tastenkombination drücken";
     private KeyBinding? _recorded;
 
     public ObservableCollection<ButtonSpot> Hotspots { get; } = [];
@@ -31,24 +30,27 @@ public sealed partial class MainViewModel
     public bool IsKeysTab => AssignTab == "keys";
     public bool IsMediaTab => AssignTab == "media";
     public bool IsMacrosTab => AssignTab == "macros";
-    public string SelectedButtonTitle => ButtonNames[_selectedButton] + (_gshiftLayer ? " · G-Shift-Ebene" : " · Primär");
-    public string SelectedButtonAction => MacroNameFor(_selectedButton, CurrentBinding) is string m ? $"Makro „{m}“" : CurrentBinding?.Describe() ?? "—";
-    public string RecordedKeyText { get => _recordedKeyText; private set => Set(ref _recordedKeyText, value); }
+    public string SelectedButtonTitle => _gshiftLayer
+        ? L("{0} · G-Shift-Ebene", ButtonNames[_selectedButton]) : L("{0} · Primär", ButtonNames[_selectedButton]);
+    public string SelectedButtonAction => MacroNameFor(_selectedButton, CurrentBinding) is string m ? L("Makro „{0}“", m) : CurrentBinding?.Describe() ?? "—";
+    public string RecordedKeyText => _recorded?.Describe() ?? L("Klicken und Tastenkombination drücken");
 
     /// <summary>False for the locked left button: the key recorder is greyed out then.</summary>
     public bool CanChangeSelected => CanEdit && !LeftButtonLocked;
 
     public string GShiftHint => ButtonWith(SpecialFunction.GShift) is string g
-        ? $"Diese Ebene gilt, solange {g} gehalten wird. So bekommt jede Taste eine zweite Funktion."
-        : "Diese Ebene gilt, solange eine G-Shift-Taste gehalten wird. Noch ist keine belegt: unter PRIMÄR einer Taste „G-Shift“ zuweisen.";
+        ? L("Diese Ebene gilt, solange {0} gehalten wird. So bekommt jede Taste eine zweite Funktion.", g)
+        : L("Diese Ebene gilt, solange eine G-Shift-Taste gehalten wird. Noch ist keine belegt: unter PRIMÄR einer Taste „G-Shift“ zuweisen.");
 
     public string SniperHint => ButtonWith(SpecialFunction.DpiShift) is string s
-        ? $"Sniper-Taste: {s}{(s.StartsWith("G6") ? " (die rote Taste vorne an der Daumenablage)" : "")}. Solange du sie hältst, gilt die Sniper-Stufe."
-        : "Keine Taste ist als Sniper belegt. Unter Zuweisungen einer Taste „DPI-Shift (Sniper)“ geben.";
+        ? s.StartsWith("G6")
+            ? L("Sniper-Taste: {0} (die rote Taste vorne an der Daumenablage). Solange du sie hältst, gilt die Sniper-Stufe.", s)
+            : L("Sniper-Taste: {0}. Solange du sie hältst, gilt die Sniper-Stufe.", s)
+        : L("Keine Taste ist als Sniper belegt. Unter Zuweisungen einer Taste „DPI-Shift (Sniper)“ geben.");
 
     public string DpiButtonsHint => (ButtonWith(SpecialFunction.DpiDown), ButtonWith(SpecialFunction.DpiUp)) is (string down, string up)
-        ? $"{down} schaltet eine Stufe runter, {up} eine hoch (die zwei Tasten links neben der linken Maustaste)."
-        : "Mit den Tasten „DPI hoch/runter“ (unter Zuweisungen) schaltest du durch die Stufen.";
+        ? L("{0} schaltet eine Stufe runter, {1} eine hoch (die zwei Tasten links neben der linken Maustaste).", down, up)
+        : L("Mit den Tasten „DPI hoch/runter“ (unter Zuweisungen) schaltest du durch die Stufen.");
 
     private Binding[]? Layer => _gshiftLayer ? _working?.GShift : _working?.Buttons;
     private Binding? CurrentBinding => Layer?[_selectedButton];
@@ -70,7 +72,7 @@ public sealed partial class MainViewModel
             (1, "R", 232, 20, false), (9, "Tilt R", 192, 58, false), (2, "M", 192, 98, false), (8, "G9", 186, 162, false),
         ];
         foreach (var s in spots)
-            Hotspots.Add(new ButtonSpot(s.Slot, s.Label, ButtonNames[s.Slot], s.X, s.Y, s.Left, new RelayCommand(() => SelectButton(s.Slot))));
+            Hotspots.Add(new ButtonSpot(s.Slot, s.Label, ButtonKeys[s.Slot], s.X, s.Y, s.Left, new RelayCommand(() => SelectButton(s.Slot))));
 
         var catalog = new List<ActionDef>();
         for (int i = 0; i < MouseButtonBinding.Names.Length; i++)
@@ -111,11 +113,12 @@ public sealed partial class MainViewModel
             ["G-Shift"] = "Solange gehalten: alle Tasten nutzen ihre zweite Belegung (Reiter G-SHIFT)",
             ["Deaktiviert"] = "Die Taste tut nichts", ["Keine Aktion"] = "Die Taste tut nichts (Firmware-Variante)",
         };
+        // built once: groups, labels and tooltips are German source texts, translated when shown
         foreach (var g in catalog.GroupBy(a => a.Group))
             CommandGroups.Add(new ChoiceGroup(g.Key, g.Select(a => new ChoiceItem(a.Label, a,
-                new RelayCommand(() => Assign(a.Build(CurrentBinding)))) { Tooltip = tips.GetValueOrDefault(a.Label) }).ToList()));
+                new RelayCommand(() => Assign(a.Build(CurrentBinding)))) { Localized = true, Tooltip = tips.GetValueOrDefault(a.Label) }).ToList()));
         foreach (var (usage, name) in HidKeys.Consumer)
-            MediaKeys.Add(new ChoiceItem(name, usage, new RelayCommand(() => Assign(new ConsumerBinding(usage)))));
+            MediaKeys.Add(new ChoiceItem(name, usage, new RelayCommand(() => Assign(new ConsumerBinding(usage)))) { Localized = true });
         Hotspots.First(h => h.Slot == _selectedButton).IsSelected = true;
     }
 
@@ -166,17 +169,16 @@ public sealed partial class MainViewModel
     {
         if (LeftButtonLocked && !IsLeftClick(binding))
         {
-            SetStatus("Die linke Taste bleibt immer Linksklick, damit die Maus bedienbar bleibt. Für Makros G4–G9 oder die G-Shift-Ebene nutzen.", "warn");
+            SetStatus(L("Die linke Taste bleibt immer Linksklick, damit die Maus bedienbar bleibt. Für Makros G4–G9 oder die G-Shift-Ebene nutzen."), "warn");
             return false;
         }
         if (!_gshiftLayer && _selectedButton is 1 or 2 && Layer?[_selectedButton] is MouseButtonBinding old && !(binding is MouseButtonBinding nb && nb.Mask == old.Mask))
         {
-            var name = _selectedButton == 1 ? "rechte" : "mittlere";
-            var click = _selectedButton == 1 ? "Rechtsklick" : "Mittelklick";
-            if (System.Windows.MessageBox.Show(
-                    $"Die {name} Taste bekommt „{what}“ und klickt danach nicht mehr ({click}).\n\n" +
-                    "Tipp: Die G-Shift-Ebene oder G4–G9 lassen die normalen Klicks unberührt.\n\nTrotzdem zuweisen?",
-                    "Klick ersetzen?", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
+            var text = _selectedButton == 1
+                ? L("Die rechte Taste bekommt „{0}“ und klickt danach nicht mehr (Rechtsklick).\n\nTipp: Die G-Shift-Ebene oder G4–G9 lassen die normalen Klicks unberührt.\n\nTrotzdem zuweisen?", what)
+                : L("Die mittlere Taste bekommt „{0}“ und klickt danach nicht mehr (Mittelklick).\n\nTipp: Die G-Shift-Ebene oder G4–G9 lassen die normalen Klicks unberührt.\n\nTrotzdem zuweisen?", what);
+            if (System.Windows.MessageBox.Show(text, L("Klick ersetzen?"),
+                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes)
                 return false;
         }
         return true;
@@ -202,15 +204,15 @@ public sealed partial class MainViewModel
         SpecialBinding { Function: SpecialFunction.DpiShift } => "Sniper",
         SpecialBinding { Function: SpecialFunction.DpiUp } => "DPI +",
         SpecialBinding { Function: SpecialFunction.DpiDown } => "DPI −",
-        SpecialBinding { Function: SpecialFunction.DpiCycle } => "DPI-Zyklus",
-        SpecialBinding { Function: SpecialFunction.ProfileCycle } => "Profil wechseln",
+        SpecialBinding { Function: SpecialFunction.DpiCycle } => L("DPI-Zyklus"),
+        SpecialBinding { Function: SpecialFunction.ProfileCycle } => L("Profil wechseln"),
         SpecialBinding { Function: SpecialFunction.TiltLeft } => "Scroll ←",
         SpecialBinding { Function: SpecialFunction.TiltRight } => "Scroll →",
         SpecialBinding { Function: SpecialFunction.GShift } => "G-Shift",
-        MouseButtonBinding m when m.Mask == 1 => "Klick",
-        MouseButtonBinding m when m.Mask == 2 => "Rechtsklick",
+        MouseButtonBinding m when m.Mask == 1 => L("Klick"),
+        MouseButtonBinding m when m.Mask == 2 => L("Rechtsklick"),
         UnassignedBinding => "–",
-        DisabledBinding => "aus",
+        DisabledBinding => L("aus"),
         _ => b.Describe(),
     };
 
@@ -228,7 +230,9 @@ public sealed partial class MainViewModel
         {
             var b = Layer?[h.Slot];
             h.Action = MacroNameFor(h.Slot, b) ?? ShortName(b);
-            h.Tooltip = $"{h.FullName}{(_gshiftLayer ? " (G-Shift-Ebene)" : "")}: {b?.Describe() ?? "–"}\nKlicken, um die Belegung zu ändern.";
+            h.Tooltip = _gshiftLayer
+                ? L("{0} (G-Shift-Ebene): {1}\nKlicken, um die Belegung zu ändern.", h.FullName, b?.Describe() ?? "–")
+                : L("{0}: {1}\nKlicken, um die Belegung zu ändern.", h.FullName, b?.Describe() ?? "–");
         }
         Raise(nameof(SniperHint), nameof(GShiftHint), nameof(DpiButtonsHint));
     }
@@ -240,7 +244,7 @@ public sealed partial class MainViewModel
             foreach (var item in g.Items)
             {
                 item.IsSelected = current is not null && ((ActionDef)item.Value).Matches(current);
-                item.IsEnabled = CanEdit && (!LeftButtonLocked || item.Label == "Linksklick");
+                item.IsEnabled = CanEdit && (!LeftButtonLocked || ((ActionDef)item.Value).Label == "Linksklick");
             }
         foreach (var m in MacroAssignChoices)
         {
@@ -265,6 +269,6 @@ public sealed partial class MainViewModel
         byte usage = mod == 0 ? HidKeys.UsageFromVirtualKey(virtualKey) : (byte)0;
         if (mod == 0 && usage == 0) return;
         _recorded = new KeyBinding((byte)(heldModifiers | mod), usage);
-        RecordedKeyText = _recorded.Describe();
+        Raise(nameof(RecordedKeyText));
     }
 }

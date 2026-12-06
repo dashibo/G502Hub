@@ -12,6 +12,9 @@ public sealed class AppSettings
     public bool ShowDpiPopup { get; set; } = true;
     public bool ShowProfilePopup { get; set; } = true;
 
+    /// <summary>"de", "en", or "" for the language Windows shows.</summary>
+    public string Language { get; set; } = "";
+
     /// <summary>"" = no live effect, else "screen", "audio", "wave" or "dpi".</summary>
     public string LiveEffect { get; set; } = "";
     public string ScreenAreaDpi { get; set; } = "whole";

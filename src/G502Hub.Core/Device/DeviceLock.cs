@@ -13,7 +13,7 @@ public static class DeviceLock
         try
         {
             if (!Mutex.WaitOne(timeoutMs))
-                throw new IOException("Ein anderes Programm arbeitet gerade mit der Maus; bitte erneut versuchen.");
+                throw new IOException(L("Ein anderes Programm arbeitet gerade mit der Maus; bitte erneut versuchen."));
         }
         catch (AbandonedMutexException)
         {

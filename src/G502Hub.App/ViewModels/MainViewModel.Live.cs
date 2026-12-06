@@ -41,8 +41,9 @@ public sealed partial class MainViewModel
     private void InitLive()
     {
         _live = new LiveLighting(_session) { Brightness = Settings.LiveBrightness };
-        _live.Failed += msg => _ui.BeginInvoke(() => LiveStatus = "Live-Effekt angehalten: " + msg);
+        _live.Failed += msg => _ui.BeginInvoke(() => LiveStatus = L("Live-Effekt angehalten: {0}", msg));
         LiveOffCommand = new RelayCommand(() => _ = SetLiveEffectAsync(""));
+        // built once: labels and tooltips are German source texts, translated when shown (Localized)
 
         foreach (var (id, label, tip) in new[]
                  {
@@ -52,7 +53,7 @@ public sealed partial class MainViewModel
                      ("dpi", "DPI-Farben", "Die Farbe zeigt die DPI-Stufe: blau = langsam … rot = schnell"),
                      ("cover", "Cover-Farben", "Die Farben des Album- oder Video-Covers, das gerade läuft (Spotify, Browser, Media Player …)"),
                  })
-            LiveEffects.Add(new ChoiceItem(label, id, new RelayCommand(() => _ = SetLiveEffectAsync(id))) { Tooltip = tip });
+            LiveEffects.Add(new ChoiceItem(label, id, new RelayCommand(() => _ = SetLiveEffectAsync(id))) { Tooltip = tip, Localized = true });
 
         (string Id, string Label)[] areas =
         [
@@ -61,8 +62,8 @@ public sealed partial class MainViewModel
         ];
         foreach (var (id, label) in areas)
         {
-            ScreenAreasDpi.Add(new ChoiceItem(label, id, new RelayCommand(() => SetScreenArea(dpi: true, id))) { Tooltip = "Diesen Bildschirmbereich auf der DPI-Leiste zeigen" });
-            ScreenAreasLogo.Add(new ChoiceItem(label, id, new RelayCommand(() => SetScreenArea(dpi: false, id))) { Tooltip = "Diesen Bildschirmbereich auf dem Logo zeigen" });
+            ScreenAreasDpi.Add(new ChoiceItem(label, id, new RelayCommand(() => SetScreenArea(dpi: true, id))) { Tooltip = "Diesen Bildschirmbereich auf der DPI-Leiste zeigen", Localized = true });
+            ScreenAreasLogo.Add(new ChoiceItem(label, id, new RelayCommand(() => SetScreenArea(dpi: false, id))) { Tooltip = "Diesen Bildschirmbereich auf dem Logo zeigen", Localized = true });
         }
         foreach (var (id, label, tip) in new[]
                  {
@@ -70,7 +71,7 @@ public sealed partial class MainViewModel
                      ("spectrum", "Spektrum", "Bass auf dem Logo, Mitten und Höhen auf der DPI-Leiste"),
                      ("rainbow", "Regenbogen-Beats", "Bei jedem Beat springt die Farbe weiter"),
                  })
-            AudioModes.Add(new ChoiceItem(label, id, new RelayCommand(() => SetAudioMode(id))) { Tooltip = tip });
+            AudioModes.Add(new ChoiceItem(label, id, new RelayCommand(() => SetAudioMode(id))) { Tooltip = tip, Localized = true });
         RefreshLiveChoices();
     }
 
@@ -124,8 +125,8 @@ public sealed partial class MainViewModel
             _ => () => new DpiColorSource(() => _currentDpiIndex),
         };
         LiveStatus = _liveOverride is not null
-            ? $"Live-Effekt von der Regel „{_liveOverrideBy}“. Deine eigene Wahl kommt zurück, wenn die Regel endet."
-            : "Live-Effekt läuft. Die gespeicherte Beleuchtung kommt zurück, sobald er aus ist oder die App beendet wird.";
+            ? L("Live-Effekt von der Regel „{0}“. Deine eigene Wahl kommt zurück, wenn die Regel endet.", _liveOverrideBy)
+            : L("Live-Effekt läuft. Die gespeicherte Beleuchtung kommt zurück, sobald er aus ist oder die App beendet wird.");
         await _live.StartAsync(effect, create);
     }
 
@@ -143,7 +144,7 @@ public sealed partial class MainViewModel
         if (EffectiveLive == before) return;
         if (EffectiveLive == "")
         {
-            LiveStatus = effect is null ? "" : $"Die Regel „{ruleName}“ zeigt die im Profil gespeicherte Beleuchtung.";
+            LiveStatus = effect is null ? "" : L("Die Regel „{0}“ zeigt die im Profil gespeicherte Beleuchtung.", ruleName);
             await _live!.StopAsync();
         }
         else await StartLiveAsync();
@@ -157,7 +158,7 @@ public sealed partial class MainViewModel
         var levels = _working.DpiLevels();
         if (levels.Count == 0) return;
         index = Math.Clamp(index, 0, levels.Count - 1);
-        OsdRequested?.Invoke(new OsdInfo($"{levels[index].Dpi} DPI", $"STUFE {index + 1} / {levels.Count}",
+        OsdRequested?.Invoke(new OsdInfo($"{levels[index].Dpi} DPI", L("STUFE {0} / {1}", index + 1, levels.Count),
             index, levels.Count, DpiColorSource.Palette[Math.Min(index, DpiColorSource.Palette.Length - 1)]));
     }
 
@@ -168,7 +169,7 @@ public sealed partial class MainViewModel
         if (slot is null) return;
         var levels = _working?.DpiLevels() ?? [];
         string dpi = levels.Count > 0 ? $"{levels[Math.Clamp(_currentDpiIndex, 0, levels.Count - 1)].Dpi} DPI" : "";
-        OsdRequested?.Invoke(new OsdInfo(slot.Name, $"PROFIL {slot.Number} / {Slots.Count}  {dpi}".Trim(),
+        OsdRequested?.Invoke(new OsdInfo(slot.Name, (L("PROFIL {0} / {1}", slot.Number, Slots.Count) + "  " + dpi).Trim(),
             slot.Number - 1, Slots.Count, new Rgb(0x14, 0xB4, 0xFF)));
     }
 

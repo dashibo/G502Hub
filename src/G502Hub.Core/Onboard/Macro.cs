@@ -19,12 +19,12 @@ public readonly record struct MacroStep(MacroOp Op, int A = 0, int B = 0, int C 
         MacroOp.KeyUp => "↑ " + HidKeys.ComboName((byte)A, (byte)B),
         MacroOp.ConsumerDown => "↓ " + HidKeys.ConsumerName((ushort)A),
         MacroOp.ConsumerUp => "↑ " + HidKeys.ConsumerName((ushort)A),
-        MacroOp.Delay => $"Warten {A} ms",
-        MacroOp.ButtonDown => $"↓ Maustaste 0x{A:X4}",
-        MacroOp.ButtonUp => $"↑ Maustaste 0x{A:X4}",
-        MacroOp.Wheel => $"Scrollen {A}",
-        MacroOp.HWheel => $"Horizontal scrollen {A}",
-        MacroOp.Move => $"Bewegen {A},{B}",
+        MacroOp.Delay => L("Warten {0} ms", A),
+        MacroOp.ButtonDown => L("↓ Maustaste 0x{0:X4}", A),
+        MacroOp.ButtonUp => L("↑ Maustaste 0x{0:X4}", A),
+        MacroOp.Wheel => L("Scrollen {0}", A),
+        MacroOp.HWheel => L("Horizontal scrollen {0}", A),
+        MacroOp.Move => L("Bewegen {0},{1}", A, B),
         _ => Op.ToString(),
     };
 }

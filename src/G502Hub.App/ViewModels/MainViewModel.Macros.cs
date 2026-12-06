@@ -43,9 +43,9 @@ public sealed partial class MainViewModel
     /// <summary>The guide shows while no macro is selected, or when opened with „? Anleitung“.</summary>
     public bool ShowMacroGuide => Page == "macro" && (_macro is null || _guideOpen);
     public bool ShowMacroEditor => Page == "macro" && _macro is not null && !_guideOpen;
-    public string GuideButtonText => _guideOpen && _macro is not null ? "Zurück zum Editor" : "? Anleitung";
+    public string GuideButtonText => _guideOpen && _macro is not null ? L("Zurück zum Editor") : L("? Anleitung");
     public bool IsRecording { get => _recording; private set { if (Set(ref _recording, value)) Raise(nameof(RecordLabel)); } }
-    public string RecordLabel => IsRecording ? "■ Aufnahme beenden" : "● Aufnehmen";
+    public string RecordLabel => IsRecording ? L("■ Aufnahme beenden") : L("● Aufnehmen");
     public string NewText { get => _newText; set => Set(ref _newText, value); }
     public string NewDelay { get => _newDelay; set => Set(ref _newDelay, value); }
 
@@ -65,14 +65,14 @@ public sealed partial class MainViewModel
     public bool IsOnboardMacro => _macro?.Run == MacroRun.Onboard;
     public bool IsAppMacro => _macro?.Run == MacroRun.App;
     public string MacroRunHint => _macro?.Run == MacroRun.App
-        ? "Die App führt das Makro aus: sie kann Text in jedem Layout tippen und wiederholen. Dafür muss G502 Hub laufen (auch im Infobereich)."
-        : "Das Makro wird in die Maus geschrieben und läuft ohne App, an jedem PC. Text wird mit den Tasten deines aktuellen Tastaturlayouts getippt.";
+        ? L("Die App führt das Makro aus: sie kann Text in jedem Layout tippen und wiederholen. Dafür muss G502 Hub laufen (auch im Infobereich).")
+        : L("Das Makro wird in die Maus geschrieben und läuft ohne App, an jedem PC. Text wird mit den Tasten deines aktuellen Tastaturlayouts getippt.");
 
     private void InitMacros()
     {
         NewMacroCommand = new RelayCommand(() =>
         {
-            var m = new MacroDef { Name = $"Makro {Library.Macros.Count + 1}" };
+            var m = new MacroDef { Name = L("Makro {0}", Library.Macros.Count + 1) };
             Library.Macros.Add(m);
             SaveLibrary();
             LoadMacroList();
@@ -81,8 +81,8 @@ public sealed partial class MainViewModel
         DeleteMacroCommand = new RelayCommand(_ =>
         {
             if (_macro is null) return;
-            if (System.Windows.MessageBox.Show($"Makro „{_macro.Name}“ löschen? Tasten, die es auf der Maus ausführen, behalten ihre Kopie.",
-                    "Makro löschen", System.Windows.MessageBoxButton.OKCancel) != System.Windows.MessageBoxResult.OK) return;
+            if (System.Windows.MessageBox.Show(L("Makro „{0}“ löschen? Tasten, die es auf der Maus ausführen, behalten ihre Kopie.", _macro.Name),
+                    L("Makro löschen"), System.Windows.MessageBoxButton.OKCancel) != System.Windows.MessageBoxResult.OK) return;
             Library.Macros.Remove(_macro);
             foreach (var k in Library.AppButtons.Where(kv => kv.Value == _macro.Id).Select(kv => kv.Key).ToList()) Library.AppButtons.Remove(k);
             SaveLibrary();
@@ -103,6 +103,7 @@ public sealed partial class MainViewModel
         ToggleGuideCommand = new RelayCommand(() => { _guideOpen = !_guideOpen; RaiseMacroPanes(); });
         RunOnboardCommand = new RelayCommand(() => SetRun(MacroRun.Onboard));
         RunAppCommand = new RelayCommand(() => SetRun(MacroRun.App));
+        // built once: labels and tooltips are German source texts, translated when shown (Localized)
         foreach (var (rep, label, tip) in new[]
                  {
                      (MacroRepeat.Once, "Einmal", "Jeder Druck spielt das Makro einmal ab"),
@@ -110,7 +111,7 @@ public sealed partial class MainViewModel
                      (MacroRepeat.Toggle, "Ein/Aus", "Erster Druck startet die Wiederholung, der nächste stoppt sie"),
                      (MacroRepeat.Hold, "Halten umschalten", "Erster Druck hält die Tasten/Klicks des Makros gedrückt, der nächste lässt los"),
                  })
-            MacroRepeats.Add(new ChoiceItem(label, rep, new RelayCommand(() => { if (_macro is null) return; _macro.Repeat = rep; SaveLibrary(); ShowMacro(); })) { Tooltip = tip });
+            MacroRepeats.Add(new ChoiceItem(label, rep, new RelayCommand(() => { if (_macro is null) return; _macro.Repeat = rep; SaveLibrary(); ShowMacro(); })) { Tooltip = tip, Localized = true });
         LoadMacroList();
         _runnerHooked = true;
     }
@@ -120,7 +121,7 @@ public sealed partial class MainViewModel
     private ChoiceItem MacroChoice(MacroDef m) => new($"{m.Name}{(m.Run == MacroRun.App ? "  · App" : "")}", m, new RelayCommand(() => SelectMacro(m)))
     {
         IsSelected = m == _macro,
-        Tooltip = m.Run == MacroRun.App ? "Läuft über die App" : "Wird in die Maus geschrieben",
+        TooltipOf = () => m.Run == MacroRun.App ? L("Läuft über die App") : L("Wird in die Maus geschrieben"),
     };
 
     private void LoadMacroList()
@@ -259,9 +260,9 @@ public sealed partial class MainViewModel
             MacroAssignChoices.Add(new ChoiceItem($"{m.Name}{(m.Run == MacroRun.App ? "  · App" : "")}", m,
                 new AsyncCommand(_ => AssignMacroAsync(macro), ShowError))
             {
-                Tooltip = m.Run == MacroRun.App
-                    ? "Die Taste wird in der Maus stummgeschaltet, die App führt das Makro aus (App muss laufen)"
-                    : "Das Makro wird in die Maus geschrieben und läuft ohne App",
+                TooltipOf = () => macro.Run == MacroRun.App
+                    ? L("Die Taste wird in der Maus stummgeschaltet, die App führt das Makro aus (App muss laufen)")
+                    : L("Das Makro wird in die Maus geschrieben und läuft ohne App"),
             });
         }
         Raise(nameof(HasMacros));
@@ -271,9 +272,9 @@ public sealed partial class MainViewModel
     private async Task AssignMacroAsync(MacroDef macro)
     {
         if (Layer is not { } layer || !CanEdit) return;
-        if (macro.Items.Count == 0) throw new InvalidOperationException("Das Makro hat noch keine Schritte.");
+        if (macro.Items.Count == 0) throw new InvalidOperationException(L("Das Makro hat noch keine Schritte."));
         int slot = _selectedButton;
-        if (!AllowAssign(macro.Run == MacroRun.App ? new DisabledBinding() : new MacroBinding(0, 0), $"Makro „{macro.Name}“")) return;
+        if (!AllowAssign(macro.Run == MacroRun.App ? new DisabledBinding() : new MacroBinding(0, 0), L("Makro „{0}“", macro.Name))) return;
         string key = MacroLibrary.ButtonKey(_currentSector, _gshiftLayer, slot);
         if (macro.Run == MacroRun.App)
         {
@@ -282,18 +283,19 @@ public sealed partial class MainViewModel
             SaveLibrary();
             MarkDirty();
             RefreshAssignmentSelection();
-            SetStatus($"{ButtonNames[slot]} führt jetzt „{macro.Name}“ über die App aus.", "ok");
+            SetStatus(L("{0} führt jetzt „{1}“ über die App aus.", ButtonNames[slot], macro.Name), "ok");
             return;
         }
         var steps = macro.ToOnboardSteps();
-        SetStatus($"Schreibe „{macro.Name}“ in die Maus …");
+        SetStatus(L("Schreibe „{0}“ in die Maus …", macro.Name));
+        var noFreeSpace = L("Kein freier Makrospeicher mehr in der Maus.");
         var working = _working!;
         var binding = await _session.WriteAsync(d =>
         {
             // every profile's macros stay; the edited profile counts as it is now
             var profiles = d.ReadDirectory().Entries.Where(e => e.Sector != _currentSector).Select(e => d.ReadProfile(e.Sector)).Append(working);
             var free = d.FreeMacroSectors(profiles);
-            if (free.Count == 0) throw new InvalidOperationException("Kein freier Makrospeicher mehr in der Maus.");
+            if (free.Count == 0) throw new InvalidOperationException(noFreeSpace);
             return d.WriteMacro(steps, free);
         });
         layer[slot] = binding;
@@ -302,7 +304,7 @@ public sealed partial class MainViewModel
         SaveLibrary();
         MarkDirty();
         RefreshAssignmentSelection();
-        SetStatus($"„{macro.Name}“ liegt jetzt in der Maus (Sektor {binding.Page}) und läuft auf {ButtonNames[slot]}.", "ok");
+        SetStatus(L("„{0}“ liegt jetzt in der Maus (Sektor {1}) und läuft auf {2}.", macro.Name, binding.Page, ButtonNames[slot]), "ok");
     }
 
     /// <summary>A readable name for what a button does, macros by their name.</summary>

@@ -7,7 +7,7 @@ public readonly record struct Rgb(byte R, byte G, byte B)
     public static Rgb Parse(string hex)
     {
         hex = hex.TrimStart('#');
-        if (hex.Length != 6) throw new FormatException("Farbe als #RRGGBB angeben");
+        if (hex.Length != 6) throw new FormatException(L("Farbe als #RRGGBB angeben"));
         return new Rgb(Convert.ToByte(hex[..2], 16), Convert.ToByte(hex[2..4], 16), Convert.ToByte(hex[4..], 16));
     }
 
@@ -77,10 +77,10 @@ public sealed record LedEffect(LedEffectType Effect, Rgb Color = default, ushort
 
     public string Describe() => Effect switch
     {
-        LedEffectType.Off => "Aus",
-        LedEffectType.Fixed => $"Fest {Color}",
-        LedEffectType.Breathing => $"Atmen {Color} {PeriodMs} ms {Brightness} %",
-        LedEffectType.Cycle => $"Farbzyklus {PeriodMs} ms {Brightness} %",
-        _ => $"Effekt 0x{(byte)Effect:X2}",
+        LedEffectType.Off => L("Aus"),
+        LedEffectType.Fixed => L("Fest {0}", Color),
+        LedEffectType.Breathing => L("Atmen {0} {1} ms {2} %", Color, PeriodMs, Brightness),
+        LedEffectType.Cycle => L("Farbzyklus {0} ms {1} %", PeriodMs, Brightness),
+        _ => L("Effekt 0x{0:X2}", (byte)Effect),
     };
 }

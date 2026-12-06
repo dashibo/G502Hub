@@ -98,7 +98,7 @@ Legende: **P1** = Phase 1 (Grundgerüst, in diesem Repo umgesetzt), **P2/P3/P4**
 | Dunkles UI im G HUB-Stil, Win11-Mica-Titelleiste | P1 | WPF, eigene Styles, keine UI-Bibliothek |
 | Tray-Icon, Minimieren in den Tray, Autostart mit Windows | P2 | `HKCU\...\Run` |
 | CLI `g502hub` (info, dump, backup, restore, dpi, led, profile) | P1 | für Skripte & Debugging |
-| Sprachen: Deutsch, Englisch | P2 | `.resx` |
+| Sprachen: Deutsch, Englisch, umschaltbar ohne Neustart | P2 ✅ | Deutsch ist Quelltext, `Core/Localization/en.json`; Test prüft, dass jeder Text übersetzt ist |
 | Portable EXE (single-file, self-contained) + MSIX/Winget | P2 / P4 | |
 | Keine Netzwerkzugriffe (Ausnahme optional: Update-Check) | P1 | |
 | Maus-Illustration selbst gezeichnet (kein Logitech-Produktfoto im Paket) | P1 | Vektor in XAML, Zonen leuchten mit |

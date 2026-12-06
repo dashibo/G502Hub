@@ -10,7 +10,23 @@
     <StackPanel>
         <TextBlock Text="Einstellungen" Style="{StaticResource Title}"/>
 
-        <TextBlock Text="START &amp; INFOBEREICH" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+        <!-- both languages in the heading, so it can be found in either -->
+        <TextBlock Text="SPRACHE · LANGUAGE" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+        <Border Style="{StaticResource Row}">
+            <StackPanel>
+                <WrapPanel Margin="-10,-6,0,0">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="lang" Content="AUTOMATISCH" IsChecked="{Binding LanguageAuto}"
+                                 AutomationProperties.AutomationId="LangAuto" ToolTip="Wie Windows: Deutsch bei deutschem Windows, sonst Englisch"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="lang" Content="DEUTSCH" IsChecked="{Binding LanguageGerman}"
+                                 AutomationProperties.AutomationId="LangDe"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="lang" Content="ENGLISH" IsChecked="{Binding LanguageEnglish}"
+                                 AutomationProperties.AutomationId="LangEn"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource MutedText}" Margin="0,2,0,0" Text="Gilt sofort für die ganze App."/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="START &amp; INFOBEREICH" Style="{StaticResource Heading}"/>
         <Border Style="{StaticResource Row}">
             <StackPanel>
                 <CheckBox Content="Mit Windows starten" IsChecked="{Binding StartWithWindows}" AutomationProperties.AutomationId="StartWithWindows"/>

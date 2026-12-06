@@ -57,18 +57,18 @@ public sealed class DeviceSession : IDisposable
     /// <summary>Make this session's backup now (queued on the worker), so the first save is fast.</summary>
     public Task<string?> EnsureBackupAsync() => RunAsync(() =>
     {
-        EnsureBackup(_dev ?? throw new InvalidOperationException("Maus nicht verbunden"));
+        EnsureBackup(_dev ?? throw new InvalidOperationException(L("Maus nicht verbunden")));
         return LastBackupPath;
     });
 
     /// <summary>Run a read-only device call on the worker thread.</summary>
     public Task<T> RunAsync<T>(Func<G502, T> call) => RunAsync(() =>
-        call(_dev ?? throw new InvalidOperationException("Maus nicht verbunden")));
+        call(_dev ?? throw new InvalidOperationException(L("Maus nicht verbunden"))));
 
     /// <summary>Run a call that writes to the mouse; makes the session backup first.</summary>
     public Task<T> WriteAsync<T>(Func<G502, T> call) => RunAsync(() =>
     {
-        var dev = _dev ?? throw new InvalidOperationException("Maus nicht verbunden");
+        var dev = _dev ?? throw new InvalidOperationException(L("Maus nicht verbunden"));
         EnsureBackup(dev);
         return call(dev);
     });
@@ -77,7 +77,7 @@ public sealed class DeviceSession : IDisposable
 
     public Task<string> BackupNowAsync() => RunAsync(() =>
     {
-        var dev = _dev ?? throw new InvalidOperationException("Maus nicht verbunden");
+        var dev = _dev ?? throw new InvalidOperationException(L("Maus nicht verbunden"));
         LastBackupPath = BackupService.Save(BackupService.Dump(dev));
         _backedUp = true;
         return LastBackupPath;

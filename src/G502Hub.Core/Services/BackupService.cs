@@ -77,11 +77,11 @@ public static class BackupService
         using var _ = DeviceLock.Acquire();
         var info = dev.GetOnboardInfo();
         if (backup.SectorSize != info.SectorSize)
-            throw new InvalidDataException("Das Backup stammt von einer Maus mit anderer Sektorgröße");
+            throw new InvalidDataException(L("Das Backup stammt von einer Maus mit anderer Sektorgröße"));
         // The factory sectors never change: if they differ, the backup was read wrongly
         foreach (var (rom, bytes) in backup.Sectors.Where(kv => kv.Key >= G502.Rom))
             if (!dev.ReadSector(rom, verify: true).AsSpan().SequenceEqual(bytes))
-                throw new InvalidDataException($"Backup ist fehlerhaft (Werkssektor 0x{rom:X4} stimmt nicht) und wird nicht zurückgeschrieben.");
+                throw new InvalidDataException(L("Backup ist fehlerhaft (Werkssektor 0x{0:X4} stimmt nicht) und wird nicht zurückgeschrieben.", rom));
         var user = backup.Sectors.Keys.Where(s => s < info.SectorCount).OrderBy(s => s).ToList();
         var order = user.Where(s => s != 0).Append((ushort)0).Where(user.Contains);
         var written = new List<ushort>();

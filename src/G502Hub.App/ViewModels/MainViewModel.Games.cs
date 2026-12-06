@@ -59,24 +59,24 @@ public sealed class RuleItem : ObservableObject
     /// <summary>Title and media rules get a text field for what to look for.</summary>
     public bool HasTextField => Rule.Kind is AppRule.Title or AppRule.Media;
     public string TextFieldTip => Rule.Kind == AppRule.Media
-        ? "Dieser Text muss in Titel, Künstler oder App vorkommen, z. B. „Spotify“ oder „YouTube“. Leer = bei allen Medien."
-        : "Dieser Text muss im Fenstertitel vorkommen (Groß-/Kleinschreibung egal)";
+        ? L("Dieser Text muss in Titel, Künstler oder App vorkommen, z. B. „Spotify“ oder „YouTube“. Leer = bei allen Medien.")
+        : L("Dieser Text muss im Fenstertitel vorkommen (Groß-/Kleinschreibung egal)");
 
     public string KindText => Rule.Kind switch
     {
-        AppRule.Folder => $"SPIELORDNER{(Rule.Store is null ? "" : " · " + Rule.Store.ToUpperInvariant())}",
-        AppRule.Title => "FENSTERTITEL ENTHÄLT",
-        AppRule.Media => "MEDIEN LAUFEN",
-        _ => "PROGRAMM",
+        AppRule.Folder => Rule.Store is null ? L("SPIELORDNER") : L("SPIELORDNER · {0}", Rule.Store.ToUpperInvariant()),
+        AppRule.Title => L("FENSTERTITEL ENTHÄLT"),
+        AppRule.Media => L("MEDIEN LAUFEN"),
+        _ => L("PROGRAMM"),
     };
 
     public string Summary => Rule.Kind switch
     {
-        AppRule.Folder => $"Gilt für jedes Programm in {Rule.Pattern}",
-        AppRule.Title => string.IsNullOrWhiteSpace(Rule.Pattern) ? "Noch kein Text – unten eintragen, z. B. „YouTube“" : $"Gilt, wenn der Titel des vorderen Fensters „{Rule.Pattern}“ enthält",
-        AppRule.Media => string.IsNullOrWhiteSpace(Rule.Pattern) ? "Gilt, solange irgendwo Musik oder ein Video läuft (egal welches Fenster vorne ist)"
-            : $"Gilt, solange Medien laufen, deren Titel, Künstler oder App „{Rule.Pattern}“ enthält",
-        _ => $"Gilt, wenn {Rule.Pattern} im Vordergrund ist",
+        AppRule.Folder => L("Gilt für jedes Programm in {0}", Rule.Pattern),
+        AppRule.Title => string.IsNullOrWhiteSpace(Rule.Pattern) ? L("Noch kein Text – unten eintragen, z. B. „YouTube“") : L("Gilt, wenn der Titel des vorderen Fensters „{0}“ enthält", Rule.Pattern),
+        AppRule.Media => string.IsNullOrWhiteSpace(Rule.Pattern) ? L("Gilt, solange irgendwo Musik oder ein Video läuft (egal welches Fenster vorne ist)")
+            : L("Gilt, solange Medien laufen, deren Titel, Künstler oder App „{0}“ enthält", Rule.Pattern),
+        _ => L("Gilt, wenn {0} im Vordergrund ist", Rule.Pattern),
     };
 
     /// <summary>This rule holds right now.</summary>
@@ -92,7 +92,7 @@ public sealed partial class MainViewModel
     private List<string>? _running;
     private int _rulesTicks;
     private bool _ruleApplying, _scanning;
-    private string _foregroundText = "—", _activeRuleText = "Keine Regel aktiv", _mediaText = "Keine Medien";
+    private string _foregroundText = "—", _activeRuleText = L("Keine Regel aktiv"), _mediaText = L("Keine Medien");
     private readonly MediaWatcher _media = new();
     private List<MediaSession> _sessions = [];
     private (Rgb Dpi, Rgb Logo)? _coverColors;
@@ -122,9 +122,10 @@ public sealed partial class MainViewModel
     public bool ShowCover => CoverText != "";
     public System.Windows.Media.Brush? CoverDpiBrush { get => _coverDpiBrush; private set => Set(ref _coverDpiBrush, value); }
     public System.Windows.Media.Brush? CoverLogoBrush { get => _coverLogoBrush; private set => Set(ref _coverLogoBrush, value); }
-    public string GamesHint => _scanning ? "Suche installierte Spiele …"
-        : InstalledGames.Count == 0 ? "Keine Spiele von Steam, Epic oder GOG gefunden. Über „Programm wählen …“ geht jedes Spiel."
-        : $"{InstalledGames.Count} {(InstalledGames.Count == 1 ? "Spiel" : "Spiele")} gefunden. Ein Klick legt eine Regel an.";
+    public string GamesHint => _scanning ? L("Suche installierte Spiele …")
+        : InstalledGames.Count == 0 ? L("Keine Spiele von Steam, Epic oder GOG gefunden. Über „Programm wählen …“ geht jedes Spiel.")
+        : InstalledGames.Count == 1 ? L("1 Spiel gefunden. Ein Klick legt eine Regel an.")
+        : L("{0} Spiele gefunden. Ein Klick legt eine Regel an.", InstalledGames.Count);
 
     public bool RulesEnabled
     {
@@ -136,7 +137,7 @@ public sealed partial class MainViewModel
             if (!value) _ = ApplyRuleDecisionAsync(_switcher.End()); // gives back profile and lighting
             else _switcher.Reset();
             foreach (var r in Rules) r.IsActive = false;
-            ActiveRuleText = value ? "Keine Regel aktiv" : "Automatik aus";
+            ActiveRuleText = value ? L("Keine Regel aktiv") : L("Automatik aus");
         }
     }
 
@@ -149,11 +150,12 @@ public sealed partial class MainViewModel
 
         AddProgramCommand = new RelayCommand(() =>
         {
-            var dlg = new OpenFileDialog { Filter = "Programme (*.exe)|*.exe", Title = "Programm oder Spiel wählen" };
+            var dlg = new OpenFileDialog { Filter = L("Programme (*.exe)|*.exe"), Title = L("Programm oder Spiel wählen") };
             if (dlg.ShowDialog() == true) AddRule(AppRule.Program, Path.GetFileName(dlg.FileName), ForegroundWatcher.DisplayName(dlg.FileName));
         });
-        AddTitleRuleCommand = new RelayCommand(() => AddRule(AppRule.Title, "", "Fenstertitel"));
-        AddMediaRuleCommand = new RelayCommand(() => AddRule(AppRule.Media, "", "Medien"));
+        // the first name of a new rule; the user can change it, and it is stored as typed
+        AddTitleRuleCommand = new RelayCommand(() => AddRule(AppRule.Title, "", L("Fenstertitel")));
+        AddMediaRuleCommand = new RelayCommand(() => AddRule(AppRule.Media, "", L("Medien")));
         ScanGamesCommand = new AsyncCommand(_ => ScanGamesAsync(), ShowError);
 
         _rulesTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -173,9 +175,10 @@ public sealed partial class MainViewModel
             {
                 Rules.Remove(item);
                 SaveRules();
-                SetStatus($"Regel „{rule.Name}“ entfernt.", "ok");
+                SetStatus(L("Regel „{0}“ entfernt.", rule.Name), "ok");
             }),
         };
+        // a rule item lives as long as the rule: labels and tooltips are German source texts, translated when shown
         foreach (var (id, label, tip) in new[]
                  {
                      (AppRule.KeepLighting, "Nicht ändern", "Die Beleuchtung bleibt, wie du sie unter LIGHTSYNC eingestellt hast"),
@@ -193,7 +196,7 @@ public sealed partial class MainViewModel
                 rule.Lighting = value;
                 foreach (var l in item.Lightings) l.IsSelected = (string)l.Value == value;
                 SaveRules();
-            })) { Tooltip = tip, IsSelected = rule.Lighting == value });
+            })) { Tooltip = tip, Localized = true, IsSelected = rule.Lighting == value });
         }
         FillProfileChoices(item);
         return item;
@@ -207,9 +210,10 @@ public sealed partial class MainViewModel
         {
             int number = n;
             var slot = Slots.FirstOrDefault(s => s.Number == n);
-            string label = n == 0 ? "Wie vorher" : slot is null || slot.Name == $"Profil {n}" ? $"Profil {n}" : $"{n} · {slot.Name}";
-            string tip = n == 0 ? "Das Profil nicht wechseln: es bleibt das, was vor der Regel aktiv war"
-                : $"Zu Profil {n} wechseln, solange die Regel gilt" + (slot is null ? "" : $" ({slot.Info})");
+            string label = n == 0 ? L("Wie vorher") : slot is null || slot.Name == DefaultSlotName(n) ? DefaultSlotName(n) : $"{n} · {slot.Name}";
+            string tip = n == 0 ? L("Das Profil nicht wechseln: es bleibt das, was vor der Regel aktiv war")
+                : slot is null ? L("Zu Profil {0} wechseln, solange die Regel gilt", n)
+                : L("Zu Profil {0} wechseln, solange die Regel gilt ({1})", n, slot.Info);
             item.Profiles.Add(new ChoiceItem(label, n, new RelayCommand(() =>
             {
                 rule.Profile = number;
@@ -228,7 +232,7 @@ public sealed partial class MainViewModel
         {
             int number = n;
             var slot = Slots.FirstOrDefault(s => s.Number == n);
-            string label = n == 0 ? "Das von vorher" : slot is null || slot.Name == $"Profil {n}" ? $"Profil {n}" : $"{n} · {slot.Name}";
+            string label = n == 0 ? L("Das von vorher") : slot is null || slot.Name == DefaultSlotName(n) ? DefaultSlotName(n) : $"{n} · {slot.Name}";
             DefaultProfileChoices.Add(new ChoiceItem(label, n, new RelayCommand(() =>
             {
                 Settings.RulesDefaultProfile = number;
@@ -237,7 +241,7 @@ public sealed partial class MainViewModel
                 SaveSettings(nameof(DefaultProfileChoices));
             }))
             {
-                Tooltip = n == 0 ? "Zurück zu dem Profil, das aktiv war, bevor eine Regel gegriffen hat" : $"Immer zu Profil {n} zurück, wenn keine Regel mehr gilt",
+                Tooltip = n == 0 ? L("Zurück zu dem Profil, das aktiv war, bevor eine Regel gegriffen hat") : L("Immer zu Profil {0} zurück, wenn keine Regel mehr gilt", n),
                 IsSelected = Settings.RulesDefaultProfile == n,
             });
         }
@@ -249,14 +253,14 @@ public sealed partial class MainViewModel
         if (existing is not null)
         {
             Page = "games";
-            SetStatus($"Für „{existing.Name}“ gibt es schon eine Regel (rechts).", "warn");
+            SetStatus(L("Für „{0}“ gibt es schon eine Regel (rechts).", existing.Name), "warn");
             return;
         }
         var rule = new AppRule { Kind = kind, Pattern = pattern, Name = name, Store = store, SteamAppId = steamAppId };
         Settings.Rules.Add(rule);
         Rules.Add(MakeRuleItem(rule));
         SaveRules();
-        SetStatus($"Regel „{name}“ angelegt. Rechts wählen, welches Profil und welche Beleuchtung gelten sollen.", "ok");
+        SetStatus(L("Regel „{0}“ angelegt. Rechts wählen, welches Profil und welche Beleuchtung gelten sollen.", name), "ok");
     }
 
     private void MoveRule(RuleItem item, int delta)
@@ -286,7 +290,7 @@ public sealed partial class MainViewModel
                 var game = g;
                 InstalledGames.Add(new ChoiceItem($"{g.Name}  ·  {g.Store}", g,
                     new RelayCommand(() => AddRule(AppRule.Folder, game.Folder, game.Name, game.Store, game.SteamAppId)))
-                { Tooltip = $"{g.Folder}\nRegel für dieses Spiel anlegen: gilt für jedes Programm in diesem Ordner" });
+                { TooltipOf = () => L("{0}\nRegel für dieses Spiel anlegen: gilt für jedes Programm in diesem Ordner", game.Folder) });
             }
         }
         finally
@@ -304,7 +308,7 @@ public sealed partial class MainViewModel
         var recent = new RecentApp(app.ExePath, ForegroundWatcher.DisplayName(app.ExePath), app.Title);
         RecentApps.Insert(0, new ChoiceItem($"{recent.Name}  ·  {Path.GetFileName(app.ExePath)}", recent,
             new RelayCommand(() => AddRule(AppRule.Program, Path.GetFileName(recent.ExePath), recent.Name)))
-        { Tooltip = $"{recent.ExePath}\nRegel für dieses Programm anlegen" });
+        { TooltipOf = () => L("{0}\nRegel für dieses Programm anlegen", recent.ExePath) });
         while (RecentApps.Count > 8) RecentApps.RemoveAt(RecentApps.Count - 1);
     }
 
@@ -325,7 +329,7 @@ public sealed partial class MainViewModel
         {
             _sessions = await _media.SessionsAsync();
             var current = _sessions.FirstOrDefault(m => m.State.Playing);
-            MediaText = current is null ? "Keine Medien" : $"{current.State.Text} ({current.State.App})";
+            MediaText = current is null ? L("Keine Medien") : $"{current.State.Text} ({current.State.App})";
         }
         var mediaStates = _sessions.Select(m => m.State).ToList();
 
@@ -348,7 +352,7 @@ public sealed partial class MainViewModel
         var rule = RuleEngine.Find(Settings.Rules, _lastForeground, _running, mediaStates, out var playing);
         UpdateCover(rule, playing);
         foreach (var r in Rules) r.IsActive = ReferenceEquals(r.Rule, rule);
-        ActiveRuleText = rule is null ? "Keine Regel aktiv" : $"Aktiv: {rule.Name}";
+        ActiveRuleText = rule is null ? L("Keine Regel aktiv") : L("Aktiv: {0}", rule.Name);
 
         // wait for a moment without saving or loading; the change is applied then
         if (!IsConnected || IsBusy || _saving || IsDirty || CurrentSlotNumber == 0) return;
@@ -379,14 +383,14 @@ public sealed partial class MainViewModel
             else if (rule.SteamAppId is { } id && SteamArtwork.Find(id) is { } art)
             {
                 key = "file:" + art;
-                source = "Steam-Bild von " + rule.Name;
+                source = L("Steam-Bild von {0}", rule.Name);
                 load = () => Task.Run(() => CoverImage.FromFile(art));
             }
             else if (_lastForeground is { } fg)
             {
                 var exe = fg.ExePath;
                 key = "icon:" + exe;
-                source = "Symbol von " + System.IO.Path.GetFileName(exe);
+                source = L("Symbol von {0}", System.IO.Path.GetFileName(exe));
                 load = () => Task.Run(() => CoverImage.FromProgramIcon(exe));
             }
         }
@@ -395,7 +399,7 @@ public sealed partial class MainViewModel
         if (session is not null)
         {
             key = "media:" + session.Key;
-            source = "Cover von " + (session.State.Text is { Length: > 0 } t ? t : session.State.App);
+            source = L("Cover von {0}", session.State.Text is { Length: > 0 } t ? t : session.State.App);
             load = async () =>
             {
                 var stream = await session.OpenCover();
@@ -408,7 +412,7 @@ public sealed partial class MainViewModel
         if (load is null)
         {
             _coverColors = null;
-            CoverText = "Kein Cover gefunden – die Maus zeigt deine Farbe aus LIGHTSYNC.";
+            CoverText = L("Kein Cover gefunden – die Maus zeigt deine Farbe aus LIGHTSYNC.");
             return;
         }
         _coverLoading = true;
@@ -417,11 +421,11 @@ public sealed partial class MainViewModel
         finally { _coverLoading = false; }
         if (_coverColors is { } c)
         {
-            CoverText = $"{source}: #{c.Dpi.R:X2}{c.Dpi.G:X2}{c.Dpi.B:X2} (DPI-Leiste) · #{c.Logo.R:X2}{c.Logo.G:X2}{c.Logo.B:X2} (Logo)";
+            CoverText = L("{0}: {1} (DPI-Leiste) · {2} (Logo)", source, c.Dpi.ToString(), c.Logo.ToString());
             CoverDpiBrush = BrushOf(c.Dpi);
             CoverLogoBrush = BrushOf(c.Logo);
         }
-        else CoverText = $"{source}: kein Bild lesbar – die Maus zeigt deine Farbe aus LIGHTSYNC.";
+        else CoverText = L("{0}: kein Bild lesbar – die Maus zeigt deine Farbe aus LIGHTSYNC.", source);
     }
 
     private async Task ApplyRuleDecisionAsync(RuleDecision decision)
@@ -442,9 +446,9 @@ public sealed partial class MainViewModel
             }
             await SetLiveOverrideAsync(decision.Lighting, decision.Rule?.Name);
             if (decision.Rule is { } r)
-                SetStatus($"Regel „{r.Name}“ greift" + (switched ? $": Profil {CurrentSlotNumber}." : "."), "ok");
+                SetStatus(switched ? L("Regel „{0}“ greift: Profil {1}.", r.Name, CurrentSlotNumber) : L("Regel „{0}“ greift.", r.Name), "ok");
             else if (switched && decision.Profile is int back)
-                SetStatus($"Keine Regel mehr aktiv – zurück zu Profil {back}.", "ok");
+                SetStatus(L("Keine Regel mehr aktiv – zurück zu Profil {0}.", back), "ok");
         }
         catch (Exception ex) { ShowError(ex); }
         finally { _ruleApplying = false; }

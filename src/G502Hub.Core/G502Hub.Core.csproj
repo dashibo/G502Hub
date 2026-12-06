@@ -6,4 +6,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>G502Hub.Core</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization/en.json" LogicalName="G502Hub.Core.Localization.en.json" />
+    <Using Include="G502Hub.Core.Localization.Loc" Static="true" />
+  </ItemGroup>
 </Project>

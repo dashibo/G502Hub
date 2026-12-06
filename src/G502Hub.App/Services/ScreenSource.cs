@@ -27,7 +27,7 @@ public sealed class ScreenSource : ILiveSource
         var bmi = new BITMAPINFO { biSize = 40, biWidth = W, biHeight = -H, biPlanes = 1, biBitCount = 32 };
         _bitmap = CreateDIBSection(screen, ref bmi, 0, out _bits, IntPtr.Zero, 0);
         ReleaseDC(IntPtr.Zero, screen);
-        if (_bitmap == IntPtr.Zero) throw new InvalidOperationException("Bildschirmaufnahme nicht möglich");
+        if (_bitmap == IntPtr.Zero) throw new InvalidOperationException(L("Bildschirmaufnahme nicht möglich"));
         _old = SelectObject(_memDc, _bitmap);
         SetStretchBltMode(_memDc, 4); // HALFTONE: averages instead of skipping pixels
     }

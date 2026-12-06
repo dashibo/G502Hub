@@ -75,13 +75,14 @@ public sealed partial class MainViewModel
     private void InitLighting()
     {
         LightTabCommand = new RelayCommand(p => LightTab = (string)p!);
+        // built once: labels and tooltips are German source texts, translated when shown (Localized)
         foreach (var (id, label, tip) in new[]
                  {
                      ("both", "Beide", "DPI-Leiste und Logo gemeinsam einstellen"),
                      ("dpi", "DPI-Leiste", "Die drei kleinen LEDs links an der Maus"),
                      ("logo", "Logo", "Das beleuchtete Zeichen auf dem Handrücken"),
                  })
-            Zones.Add(new ChoiceItem(label, id, new RelayCommand(() => SelectZone(id))) { IsSelected = id == _zone, Tooltip = tip });
+            Zones.Add(new ChoiceItem(label, id, new RelayCommand(() => SelectZone(id))) { IsSelected = id == _zone, Tooltip = tip, Localized = true });
         foreach (var (id, label, tip) in new[]
                  {
                      (LedEffectType.Fixed, "Fest", "Eine Farbe, dauerhaft"),
@@ -89,7 +90,7 @@ public sealed partial class MainViewModel
                      (LedEffectType.Cycle, "Farbzyklus", "Läuft durch alle Farben des Regenbogens"),
                      (LedEffectType.Off, "Aus", "Beleuchtung ausschalten"),
                  })
-            Effects.Add(new ChoiceItem(label, id, new RelayCommand(() => SelectEffect(id))) { IsSelected = id == _effect, Tooltip = tip });
+            Effects.Add(new ChoiceItem(label, id, new RelayCommand(() => SelectEffect(id))) { IsSelected = id == _effect, Tooltip = tip, Localized = true });
         foreach (var hex in SwatchColors)
             Swatches.Add(new ChoiceItem(hex, BrushOf(Rgb.Parse(hex)), new RelayCommand(() => ColorHex = hex)));
     }
@@ -169,7 +170,7 @@ public sealed partial class MainViewModel
         }
         catch (Exception e)
         {
-            SetStatus("Vorschau nicht möglich: " + e.Message, "warn");
+            SetStatus(L("Vorschau nicht möglich: {0}", e.Message), "warn");
         }
     }
 

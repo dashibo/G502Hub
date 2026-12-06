@@ -1,123 +1,132 @@
-# G502 Hub für Windows 11
+# G502 Hub for Windows 11
 
-Inoffizielle, schlanke G HUB-Alternative für die **Logitech G502 HERO (USB 046d:c08b)** –
-Windows-Port von [Ahmedxsaad/g502-hub](https://github.com/Ahmedxsaad/g502-hub) (Linux).
-Native .NET-10/WPF-App, spricht HID++ 2.0 direkt mit der Maus. Keine Logitech-Dienste,
-kein Konto, keine Telemetrie, keine Treiber, kein Admin.
+**English** · [Deutsch](README.de.md)
 
-[![Unterstütze mich auf Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/devnull53891)
+An unofficial, lightweight alternative to Logitech G HUB for the **Logitech G502 HERO (USB 046d:c08b)**.
+Windows port of [Ahmedxsaad/g502-hub](https://github.com/Ahmedxsaad/g502-hub) (Linux).
+A native .NET 10 / WPF app that talks HID++ 2.0 directly to the mouse: no Logitech services,
+no account, no telemetry, no drivers, no admin rights.
 
-- Featureliste: [docs/FEATURES.md](docs/FEATURES.md)
-- Programmierplan: [docs/ROADMAP.md](docs/ROADMAP.md)
-- UI-Design (klickbar): https://claude.ai/artifact/Hc8qVJHwuusZzrrinwKz8L · Quellen in [design/canvas](design/canvas)
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/devnull53891)
 
-## Stand (Phase 1)
+**Download:** [latest release](https://github.com/dashibo/G502Hub/releases/latest) — `G502Hub.exe`, a single portable file (no .NET installation needed).
 
-| Bereich | Status |
-|---|---|
-| HID++-Transport über Windows-HID (P/Invoke, keine Abhängigkeiten) | ✅ auf echter Maus getestet (FW U1 74.00.B0005) |
-| Onboard-Codec: Profile, Verzeichnis, Tasten, LEDs, Makros, CRC | ✅ Unit-Tests, byte-genaue Round-Trips echter Dumps |
-| Protokoll gegen simulierte Maus (doppelte Antworten, verworfene Anfragen, Blockzähler) | ✅ 9 Tests, erkennen alle bisher gefundenen Fehler |
-| Hardware-Tests (Lesen, Profilwechsel, Speichern wie die App) | ✅ gegen echte Maus, nur mit `G502HUB_HARDWARE=1` |
-| CLI `g502hub` | ✅ info, features, profiles, profile, dump, backup, restore, dpi, led |
-| App: Lightsync (onboard + Live-Vorschau), DPI, Zuweisungen (2 Ebenen), Profile, Backups, Info | ✅ gebaut, Lesen getestet · Schreiben noch nicht auf Hardware getestet |
-| **Phase 2:** Infobereich (Tray), Autostart, Einzelinstanz, `--exit` | ✅ getestet per UI-Automatisierung |
-| **Phase 2:** DPI-/Profil-Popup, automatisches Wiederverbinden | ✅ Popup getestet (DPI-Wechsel von außen); Abstecken/Anstecken noch nicht |
-| **Phase 2:** Live-Effekte Bildschirm, Audio, Farbwelle, DPI-Farben | ✅ senden LED-Bilder an die Maus (gemessen) |
-| **Phase 2:** Farbwähler + eigene Farben, Profil exportieren/importieren/kopieren/zurücksetzen | ✅ gebaut · noch nicht per Klick getestet |
-| **Phase 2:** portable EXE (`dist\G502Hub.exe`, ohne .NET-Installation) | ✅ startet und verbindet |
-| Sprachen DE/EN | ⏳ verschoben |
-| **Phase 3:** Makro-Editor (bauen, aufnehmen), Makros auf der Maus (Sektoren 6–15, mit Sprüngen), App-Makros (Text in jedem Layout, solange gehalten, Ein/Aus, Halten umschalten) | ✅ Schreiben/Lesen auf der Maus getestet · Zuweisen und Auslösen noch nicht von Hand getestet |
-| Taste leuchtet auf der Zeichnung, solange sie gedrückt ist (Button Spy) | ✅ |
-| **Phase 4:** Regeln für Spiele & Apps – Programm, Spielordner (Steam/Epic/GOG erkannt) oder Fenstertitel → Profil und Beleuchtung, Rückkehr zum vorherigen Profil | ✅ Profilwechsel 1 → 2 → 1 per UI-Automatisierung an der Maus getestet |
-| **Phase 4:** Medien-Regeln (Spotify, YouTube, … – Titel, Künstler oder App) | ✅ mit laufender Firefox-Musik getestet |
-| **Phase 4:** Cover-Farben (Steam-Bild, Album-/Video-Cover, Programmsymbol) als Regel-Beleuchtung und als Live-Effekt | ✅ Steam-Bild und Album-Cover getestet |
-| **Phase 4:** Installieren für den eigenen Benutzer (ohne Admin), Deinstallieren über Windows-Einstellungen › Apps | ✅ Installieren und Deinstallieren getestet |
-| **Phase 4:** Update-Prüfung über GitHub-Releases (abschaltbar, aus bis zum Einschalten), Update mit SHA-256-Prüfung | ✅ gebaut · braucht das erste Release zum Testen |
-| CS2/Dota-2-Beleuchtung (GSI), Sprachen DE/EN | ⏳ nicht geplant |
+## Features
 
-## Bauen & starten
+- **Lighting (LIGHTSYNC):** DPI LEDs and logo, stored on the mouse, with live preview.
+- **Live effects** while the app runs: screen colors, audio visualizer, color wave, DPI colors, cover colors of the current game, album or video.
+- **DPI:** up to 5 levels, sniper DPI, report rate.
+- **Button assignments** on two layers (normal and G-Shift): mouse functions, keys and shortcuts, media keys, macros.
+- **Macros:** build or record them; stored on the mouse, or run by the app (type text in any keyboard layout, repeat while held, toggle).
+- **Profiles:** the 5 profiles on the mouse, export, import, copy, reset, automatic backups.
+- **Rules for games and apps:** switch profile and lighting automatically by program, game folder (Steam, Epic and GOG games are detected), window title or the media that is playing.
+- **Notification area:** start with Windows, DPI and profile popups, quick menu.
+- **Install for your user only** (no admin), uninstall from Windows Settings › Apps.
+- **Update check** against GitHub Releases (off until you turn it on); an update is installed only if its SHA-256 checksum matches.
+- **English and German**, switchable under Settings › Language, takes effect at once.
+
+Full feature list (German): [docs/FEATURES.md](docs/FEATURES.md) · Roadmap (German): [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## Install
+
+The EXE is portable and runs from anywhere. **Settings › Installation › Install** copies it to
+`%LOCALAPPDATA%\Programs\G502Hub` (for you only, no admin rights), adds a Start menu entry and
+an entry under Windows Settings › Apps, where you can remove it again. Settings, rules, macros
+and backups are kept in `%APPDATA%\G502Hub`; when uninstalling you are asked whether to keep them.
+
+Command line: `--tray` (start hidden in the notification area, used by autostart), `--exit`
+(quit the running instance cleanly), `--page <page>` (open a page, e.g. `games`, `settings`),
+`--uninstall` (remove the installed copy).
+
+## Safety
+
+- Before the first change of every session: a full backup to `%LOCALAPPDATA%\G502Hub\backups\`
+  (same JSON format as the Linux version).
+- Only user sectors are written, never ROM; the directory last; every write is read back.
+- Read-modify-write: unknown bytes are kept.
+- Live preview only in the mouse's RAM; “Save” writes to flash.
+
+## Notes
+
+- **G HUB leftovers:** `logi_lamparray_service` and Windows “Dynamic Lighting” can access the
+  mouse at the same time. The app warns when they are running. G502 Hub does not need Dynamic
+  Lighting: Settings › Personalization › Dynamic Lighting › Off.
+- HID++ trace of every packet: `G502HUB_TRACE=1` (CLI, stderr) or `G502HUB_TRACE_FILE=<file>` (also for the app).
+- Quirks of the mouse (FW U1 74.00) the code handles: replies sometimes arrive twice;
+  `setCurrentProfile` and `memoryWriteEnd` are answered a second time ~30 ms later and the mouse
+  drops requests in between; `memoryWrite` reports a block counter; in onboard mode it rejects `setReportRate`.
+
+## Build
 
 ```powershell
 dotnet build G502Hub.slnx
+```
+
+```powershell
 dotnet test tests/G502Hub.Core.Tests
 ```
 
-Hardware-Tests (schreiben in die Maus, App vorher schließen):
+Hardware tests (they write to the mouse; close the app first):
 
 ```powershell
 $env:G502HUB_HARDWARE=1; dotnet test tests/G502Hub.Core.Tests --filter HardwareTests
 ```
 
+Run the app or the CLI:
+
 ```powershell
 dotnet run --project src/G502Hub.App
 ```
-
-CLI:
 
 ```powershell
 dotnet run --project src/G502Hub.Cli -- info
 ```
 
-Portable EXE (eine Datei, ohne .NET-Installation):
+Portable EXE (one file, no .NET installation needed):
 
 ```powershell
 dotnet publish src/G502Hub.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist
 ```
 
-Kommandozeile der App: `--tray` (versteckt im Infobereich starten, nutzt der Autostart), `--exit` (laufende Instanz sauber beenden), `--page <seite>` (mit einer Seite starten, z. B. `games`, `settings`), `--uninstall` (installierte Kopie entfernen).
+### Translations
 
-## Installieren
+German is the source language: texts are written in German in the code and the XAML, and
+[`src/G502Hub.Core/Localization/en.json`](src/G502Hub.Core/Localization/en.json) maps them to
+English. A test checks that every text has an English entry.
 
-Die EXE ist portabel und läuft von überall. Unter **Einstellungen › Installation › Installieren** kopiert sie sich nach `%LOCALAPPDATA%\Programs\G502Hub` (nur für dich, ohne Admin-Rechte), legt einen Startmenü-Eintrag an und erscheint unter Windows-Einstellungen › Apps, wo man sie auch wieder entfernt. Einstellungen, Regeln, Makros und Backups liegen in `%APPDATA%\G502Hub`; beim Deinstallieren wird gefragt, ob sie bleiben.
+### Releases
 
-## Release auf GitHub
-
-Repository: https://github.com/dashibo/G502Hub. Ein Versions-Tag baut und veröffentlicht die EXE automatisch (`.github/workflows/release.yml`):
-
-```powershell
-git tag v0.4.0
-```
+A version tag builds and publishes the EXE (`.github/workflows/release.yml`):
 
 ```powershell
-git push origin v0.4.0
+git tag v0.5.0
 ```
 
-Das Release enthält `G502Hub.exe` und `G502Hub.exe.sha256`. Die Update-Prüfung der App (Einstellungen › Updates) fragt `releases/latest` dieses Repos ab und ersetzt die EXE nur, wenn die Prüfsumme stimmt. Die Version kommt aus dem Tag; lokal steht sie in `Directory.Build.props`.
-
-Abhängigkeit: [NAudio](https://github.com/naudio/NAudio) (MIT) für den Audio-Visualizer; Paketquelle steht in `nuget.config`.
-
-## Projektstruktur
-
-```
-src/G502Hub.Core   HID (Win32), HID++-Transport, G502-Features, Onboard-Codec, Backups, DeviceSession
-src/G502Hub.Cli    Kommandozeile g502hub
-src/G502Hub.App    WPF-Oberfläche (MVVM ohne Framework)
-tests/             xUnit, Fixtures = echte c08b-Speicherabbilder
-docs/              Featureliste, Programmierplan
-design/            UI-Design-Canvas, Screenshots der App
+```powershell
+git push origin v0.5.0
 ```
 
-## Sicherheit
+The release contains `G502Hub.exe` and `G502Hub.exe.sha256`. The app's update check reads
+`releases/latest` of this repository. The version comes from the tag; locally it is set in `Directory.Build.props`.
 
-- Vor der ersten Änderung jeder Sitzung: Vollbackup nach `%LOCALAPPDATA%\G502Hub\backups\`
-  (gleiches JSON-Format wie die Linux-Version).
-- Nur Nutzersektoren, nie ROM; Verzeichnis zuletzt; jeder Write wird zurückgelesen.
-- Read-modify-write: unbekannte Bytes bleiben erhalten.
-- Live-Vorschau nur im RAM der Maus; „Speichern“ schreibt erst in den Flash.
+Dependency: [NAudio](https://github.com/naudio/NAudio) (MIT) for the audio visualizer.
 
-## Hinweise
+## Project layout
 
-- **G HUB-Reste:** `logi_lamparray_service` und Windows „Dynamische Beleuchtung“ können
-  parallel auf die Maus zugreifen. Die App warnt, wenn sie laufen.
-- Debug-Trace aller HID++-Pakete: `G502HUB_TRACE=1` (CLI, stderr) oder `G502HUB_TRACE_FILE=<datei>` (auch für die App).
-- Eigenheiten der Maus (FW U1 74.00), die der Code berücksichtigt: Antworten kommen manchmal doppelt; `setCurrentProfile` und `memoryWriteEnd` werden ~30 ms später ein zweites Mal beantwortet, Anfragen dazwischen verwirft die Maus; `memoryWrite` meldet einen Blockzähler; im Onboard-Modus lehnt sie `setReportRate` ab.
+```
+src/G502Hub.Core   HID (Win32), HID++ transport, G502 features, onboard codec, backups, rules, translations
+src/G502Hub.Cli    command line tool g502hub
+src/G502Hub.App    WPF app (MVVM without a framework)
+tests/             xUnit; fixtures are real c08b memory dumps
+docs/              feature list, roadmap (German)
+design/            UI design canvas, app screenshots
+```
 
-## Unterstützen
+## Support
 
-G502 Hub ist kostenlos. Wer die Entwicklung unterstützen möchte: [ko-fi.com/devnull53891](https://ko-fi.com/devnull53891) – der Knopf steht auch in der App unter **INFO**.
+G502 Hub is free. If you'd like to support its development: [ko-fi.com/devnull53891](https://ko-fi.com/devnull53891) — the button is also in the app under **INFO**.
 
-## Lizenz
+## License
 
-GPL-3.0 (abgeleitet von g502-hub). Die Maus in der App ist eine eigene Vektorzeichnung;
-es wird kein Logitech-Foto oder -Logo mitgeliefert. Logitech, G502 und G HUB sind Marken von Logitech.
+GPL-3.0 (derived from g502-hub). The mouse shown in the app is an original vector drawing;
+no Logitech photo or logo is included. Logitech, G502 and G HUB are trademarks of Logitech.

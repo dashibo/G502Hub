@@ -38,11 +38,11 @@ public sealed class MacroItem
     [JsonIgnore]
     public string Describe => Kind switch
     {
-        "key" => $"{HidKeys.ComboName(Modifiers, Usage)}  ({Ms} ms gehalten)",
-        "text" => $"Text „{Text}“",
-        "delay" => $"Warten {Ms} ms",
-        "click" => $"{MouseButtonBinding.Names[Math.Clamp(Value, 0, 4)]}  ({Ms} ms gehalten)",
-        "wheel" => Value > 0 ? $"Scrollen hoch × {Value}" : $"Scrollen runter × {-Value}",
+        "key" => L("{0}  ({1} ms gehalten)", HidKeys.ComboName(Modifiers, Usage), Ms),
+        "text" => L("Text „{0}“", Text),
+        "delay" => L("Warten {0} ms", Ms),
+        "click" => L("{0}  ({1} ms gehalten)", MouseButtonBinding.ButtonName(Math.Clamp(Value, 0, 4)), Ms),
+        "wheel" => Value > 0 ? L("Scrollen hoch × {0}", Value) : L("Scrollen runter × {0}", -Value),
         "media" => $"{HidKeys.ConsumerName(Consumer)}",
         _ => Kind,
     };
@@ -54,7 +54,7 @@ public sealed class MacroItem
 public sealed class MacroDef
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
-    public string Name { get; set; } = "Neues Makro";
+    public string Name { get; set; } = L("Neues Makro");
     public MacroRun Run { get; set; } = MacroRun.Onboard;
     public MacroRepeat Repeat { get; set; } = MacroRepeat.Once;
     public List<MacroItem> Items { get; set; } = [];
@@ -89,7 +89,7 @@ public sealed class MacroDef
                     foreach (var c in it.Text)
                     {
                         var key = HidKeys.KeyForChar(c)
-                            ?? throw new InvalidOperationException($"„{c}“ lässt sich mit dem Tastaturlayout nicht als Taste tippen. Das Makro „Von der App“ ausführen lassen.");
+                            ?? throw new InvalidOperationException(L("„{0}“ lässt sich mit dem Tastaturlayout nicht als Taste tippen. Das Makro „Von der App“ ausführen lassen.", c));
                         Press(MacroOp.KeyDown, MacroOp.KeyUp, key.Modifiers, key.Usage, 15);
                         AddDelay(15);
                     }

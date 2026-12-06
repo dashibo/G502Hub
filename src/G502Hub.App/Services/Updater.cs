@@ -30,7 +30,7 @@ public static class Updater
     /// <summary>The latest release, or null when GitHub has none (yet).</summary>
     public static async Task<ReleaseInfo?> LatestAsync()
     {
-        if (Repo is null) throw new InvalidOperationException("Für diese Version ist kein GitHub-Repository eingetragen.");
+        if (Repo is null) throw new InvalidOperationException(L("Für diese Version ist kein GitHub-Repository eingetragen."));
         using var response = await Http.GetAsync($"https://api.github.com/repos/{Repo}/releases/latest");
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
@@ -43,13 +43,13 @@ public static class Updater
     /// </summary>
     public static async Task<string> DownloadAndReplaceAsync(ReleaseInfo release, IProgress<int>? progress = null)
     {
-        if (release.ExeUrl is null) throw new InvalidOperationException($"Das Release {release.Tag} enthält keine {Releases.ExeName}.");
-        if (release.ShaUrl is null) throw new InvalidOperationException($"Das Release {release.Tag} enthält keine Prüfsumme ({Releases.ShaName}) – zur Sicherheit wird nicht aktualisiert.");
-        var target = Environment.ProcessPath ?? throw new InvalidOperationException("Pfad der App unbekannt.");
-        if (!Installer.IsSingleFile) throw new InvalidOperationException("Updates gehen nur mit der fertigen EXE, nicht mit einem Entwickler-Build.");
+        if (release.ExeUrl is null) throw new InvalidOperationException(L("Das Release {0} enthält keine {1}.", release.Tag, Releases.ExeName));
+        if (release.ShaUrl is null) throw new InvalidOperationException(L("Das Release {0} enthält keine Prüfsumme ({1}) – zur Sicherheit wird nicht aktualisiert.", release.Tag, Releases.ShaName));
+        var target = Environment.ProcessPath ?? throw new InvalidOperationException(L("Pfad der App unbekannt."));
+        if (!Installer.IsSingleFile) throw new InvalidOperationException(L("Updates gehen nur mit der fertigen EXE, nicht mit einem Entwickler-Build."));
 
         var expected = Releases.ParseChecksum(await Http.GetStringAsync(release.ShaUrl))
-                       ?? throw new InvalidDataException("Die Prüfsummen-Datei des Releases ist unlesbar.");
+                       ?? throw new InvalidDataException(L("Die Prüfsummen-Datei des Releases ist unlesbar."));
         var temp = Path.Combine(Path.GetDirectoryName(target)!, $"G502Hub.{release.Version}.download");
         try
         {
@@ -73,7 +73,7 @@ public static class Updater
             string actual;
             await using (var file = File.OpenRead(temp))
                 actual = Convert.ToHexString(await SHA256.HashDataAsync(file)).ToLowerInvariant();
-            if (actual != expected) throw new InvalidDataException("Der Download stimmt nicht mit der Prüfsumme überein – das Update wurde verworfen.");
+            if (actual != expected) throw new InvalidDataException(L("Der Download stimmt nicht mit der Prüfsumme überein – das Update wurde verworfen."));
 
             var old = target + ".old";
             if (File.Exists(old)) File.Delete(old);

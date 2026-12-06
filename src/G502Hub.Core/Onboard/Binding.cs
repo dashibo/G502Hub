@@ -51,7 +51,12 @@ public enum SpecialFunction : byte
 
 public sealed class MouseButtonBinding(ushort mask) : Binding
 {
+    /// <summary>German names of the first five buttons. They are translation keys: show them with <see cref="ButtonName"/>.</summary>
     public static readonly string[] Names = ["Linksklick", "Rechtsklick", "Mittelklick", "Zurück", "Vor"];
+
+    /// <summary>Display name of mouse button <paramref name="index"/> (0 = left) in the current language.</summary>
+    public static string ButtonName(int index) =>
+        index >= 0 && index < Names.Length ? L(Names[index]) : L("Taste {0}", index + 1);
 
     public ushort Mask { get; } = mask;
 
@@ -62,9 +67,9 @@ public sealed class MouseButtonBinding(ushort mask) : Binding
     public override string Describe()
     {
         var names = Enumerable.Range(0, 16).Where(i => (Mask & (1 << i)) != 0)
-            .Select(i => i < Names.Length ? Names[i] : $"Taste {i + 1}");
+            .Select(ButtonName);
         var s = string.Join(" + ", names);
-        return s.Length == 0 ? "keine Maustaste" : s;
+        return s.Length == 0 ? L("keine Maustaste") : s;
     }
 }
 
@@ -93,25 +98,25 @@ public sealed class SpecialBinding(SpecialFunction function, byte arg = 0xFF, by
 
     public override string Describe() => Function switch
     {
-        SpecialFunction.Noop => "Keine Aktion",
-        SpecialFunction.TiltLeft => "Scrollen links",
-        SpecialFunction.TiltRight => "Scrollen rechts",
-        SpecialFunction.DpiUp => "DPI hoch",
-        SpecialFunction.DpiDown => "DPI runter",
-        SpecialFunction.DpiCycle => "DPI-Zyklus",
-        SpecialFunction.DpiDefault => "DPI Standard",
-        SpecialFunction.DpiShift => "DPI-Shift (Sniper)",
-        SpecialFunction.ProfileNext => "Nächstes Profil",
-        SpecialFunction.ProfilePrev => "Vorheriges Profil",
-        SpecialFunction.ProfileCycle => "Profil-Zyklus",
+        SpecialFunction.Noop => L("Keine Aktion"),
+        SpecialFunction.TiltLeft => L("Scrollen links"),
+        SpecialFunction.TiltRight => L("Scrollen rechts"),
+        SpecialFunction.DpiUp => L("DPI hoch"),
+        SpecialFunction.DpiDown => L("DPI runter"),
+        SpecialFunction.DpiCycle => L("DPI-Zyklus"),
+        SpecialFunction.DpiDefault => L("DPI Standard"),
+        SpecialFunction.DpiShift => L("DPI-Shift (Sniper)"),
+        SpecialFunction.ProfileNext => L("Nächstes Profil"),
+        SpecialFunction.ProfilePrev => L("Vorheriges Profil"),
+        SpecialFunction.ProfileCycle => L("Profil-Zyklus"),
         SpecialFunction.GShift => "G-Shift",
-        SpecialFunction.Battery => "Akkustand",
-        SpecialFunction.ProfileSelect => $"Profil {Arg} wählen",
-        SpecialFunction.ModeSwitch => "Modus wechseln",
-        SpecialFunction.Host => "Host-Taste",
-        SpecialFunction.ScrollDown => "Scrollen runter",
-        SpecialFunction.ScrollUp => "Scrollen hoch",
-        _ => $"Sonderfunktion 0x{(byte)Function:X2}",
+        SpecialFunction.Battery => L("Akkustand"),
+        SpecialFunction.ProfileSelect => L("Profil {0} wählen", Arg),
+        SpecialFunction.ModeSwitch => L("Modus wechseln"),
+        SpecialFunction.Host => L("Host-Taste"),
+        SpecialFunction.ScrollDown => L("Scrollen runter"),
+        SpecialFunction.ScrollUp => L("Scrollen hoch"),
+        _ => L("Sonderfunktion 0x{0:X2}", (byte)Function),
     };
 }
 
@@ -121,24 +126,24 @@ public sealed class MacroBinding(byte page, ushort offset, byte head = 0) : Bind
     public ushort Offset { get; } = offset;
     public byte Head { get; } = head;
     public override byte[] Encode() => [Head, Page, (byte)(Offset >> 8), (byte)Offset];
-    public override string Describe() => $"Makro (Sektor {Page}, Offset {Offset})";
+    public override string Describe() => L("Makro (Sektor {0}, Offset {1})", Page, Offset);
 }
 
 /// <summary>HID "no action": the button sends nothing. Written as 80 00 FF FF.</summary>
 public sealed class DisabledBinding(byte tail0 = 0xFF, byte tail1 = 0xFF) : Binding
 {
     public override byte[] Encode() => [0x80, 0x00, tail0, tail1];
-    public override string Describe() => "Deaktiviert";
+    public override string Describe() => L("Deaktiviert");
 }
 
 public sealed class UnassignedBinding : Binding
 {
     public override byte[] Encode() => [0xFF, 0xFF, 0xFF, 0xFF];
-    public override string Describe() => "Nicht belegt";
+    public override string Describe() => L("Nicht belegt");
 }
 
 public sealed class UnknownBinding : Binding
 {
     public override byte[] Encode() => Raw;
-    public override string Describe() => "Roh: " + Convert.ToHexString(Raw);
+    public override string Describe() => L("Roh: {0}", Convert.ToHexString(Raw));
 }

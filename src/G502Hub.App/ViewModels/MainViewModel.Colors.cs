@@ -44,7 +44,7 @@ public sealed partial class MainViewModel
     {
         SavedColors.Clear();
         foreach (var hex in Settings.SavedColors)
-            SavedColors.Add(new ChoiceItem(hex, BrushOf(Rgb.Parse(hex)), new RelayCommand(() => ColorHex = hex)) { Tooltip = $"{hex} – Rechtsklick entfernt die Farbe" });
+            SavedColors.Add(new ChoiceItem(hex, BrushOf(Rgb.Parse(hex)), new RelayCommand(() => ColorHex = hex)) { TooltipOf = () => L("{0} – Rechtsklick entfernt die Farbe", hex) });
         Raise(nameof(HasSavedColors));
     }
 

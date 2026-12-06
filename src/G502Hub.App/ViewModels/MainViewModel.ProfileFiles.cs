@@ -15,25 +15,25 @@ public sealed record SlotAction(string Label, string Tooltip, ICommand Command);
 /// <summary>Export, import, copy and factory reset of single profile slots.</summary>
 public sealed partial class MainViewModel
 {
-    private const string ProfileFilter = "G502-Profil (*.g502profile)|*.g502profile";
+    private static string ProfileFilter => L("G502-Profil (*.g502profile)|*.g502profile");
 
     private List<SlotAction> BuildSlotActions(SlotItem slot, IReadOnlyList<DirEntry> entries)
     {
         var actions = new List<SlotAction>
         {
-            new("Als Datei exportieren …", "Das Profil als Datei speichern, z. B. zum Teilen oder als Sicherung",
+            new(L("Als Datei exportieren …"), L("Das Profil als Datei speichern, z. B. zum Teilen oder als Sicherung"),
                 new AsyncCommand(_ => ExportAsync(slot), ShowError, () => slot.IsValid)),
-            new("Aus Datei importieren …", "Ein gespeichertes Profil in diesen Slot laden (überschreibt ihn)",
+            new(L("Aus Datei importieren …"), L("Ein gespeichertes Profil in diesen Slot laden (überschreibt ihn)"),
                 new AsyncCommand(_ => ImportAsync(slot), ShowError)),
         };
         foreach (var target in entries.Where(e => e.Sector != slot.Sector))
         {
             var t = target;
             int number = entries.ToList().IndexOf(t) + 1;
-            actions.Add(new($"Kopieren nach Slot {number}", $"Dieses Profil in Slot {number} kopieren (überschreibt ihn)",
+            actions.Add(new(L("Kopieren nach Slot {0}", number), L("Dieses Profil in Slot {0} kopieren (überschreibt ihn)", number),
                 new AsyncCommand(_ => CopyAsync(slot, t.Sector, number), ShowError, () => slot.IsValid)));
         }
-        actions.Add(new("Auf Werkseinstellung zurücksetzen", "Den Slot wieder mit dem Werksprofil füllen",
+        actions.Add(new(L("Auf Werkseinstellung zurücksetzen"), L("Den Slot wieder mit dem Werksprofil füllen"),
             new AsyncCommand(_ => ResetAsync(slot), ShowError)));
         return actions;
     }
@@ -56,7 +56,7 @@ public sealed partial class MainViewModel
             ["sector"] = Convert.ToHexString(sector).ToLowerInvariant(),
         };
         await File.WriteAllTextAsync(dlg.FileName, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-        SetStatus($"Profil „{slot.Name}“ exportiert: {Path.GetFileName(dlg.FileName)}", "ok");
+        SetStatus(L("Profil „{0}“ exportiert: {1}", slot.Name, Path.GetFileName(dlg.FileName)), "ok");
     }
 
     private async Task ImportAsync(SlotItem slot)
@@ -65,34 +65,34 @@ public sealed partial class MainViewModel
         if (dlg.ShowDialog() != true) return;
         var node = JsonNode.Parse(await File.ReadAllTextAsync(dlg.FileName)) as JsonObject;
         if (node?["format"]?.GetValue<string>() != "g502hub-profile")
-            throw new InvalidDataException("Das ist keine G502-Hub-Profildatei.");
+            throw new InvalidDataException(L("Das ist keine G502-Hub-Profildatei."));
         if (node["profile_format"]?.GetValue<int>() is int pf && _info is not null && pf != _info.ProfileFormat)
-            throw new InvalidDataException("Die Datei stammt von einer Maus mit anderem Profilformat.");
+            throw new InvalidDataException(L("Die Datei stammt von einer Maus mit anderem Profilformat."));
         var data = Convert.FromHexString(node["sector"]!.GetValue<string>());
         if (_info is not null && data.Length != _info.SectorSize)
-            throw new InvalidDataException("Die Profildatei hat die falsche Größe.");
+            throw new InvalidDataException(L("Die Profildatei hat die falsche Größe."));
         var profile = Profile.Decode(data);
-        if (!profile.LooksValid) throw new InvalidDataException("Die Profildatei ist beschädigt.");
+        if (!profile.LooksValid) throw new InvalidDataException(L("Die Profildatei ist beschädigt."));
         if (!IsLeftClick(profile.Buttons[0])) profile.Buttons[0] = MouseButtonBinding.Button(0); // never import an unusable mouse
-        if (!Confirm($"Slot {slot.Number} („{slot.Name}“) wird mit „{node["name"]}“ überschrieben. Fortfahren?", "Profil importieren")) return;
+        if (!Confirm(L("Slot {0} („{1}“) wird mit „{2}“ überschrieben. Fortfahren?", slot.Number, slot.Name, node["name"]), L("Profil importieren"))) return;
         await WriteSlotAsync(slot.Sector, profile.Encode());
-        SetStatus($"Profil in Slot {slot.Number} importiert.", "ok");
+        SetStatus(L("Profil in Slot {0} importiert.", slot.Number), "ok");
     }
 
     private async Task CopyAsync(SlotItem source, ushort target, int targetNumber)
     {
-        if (!Confirm($"Slot {targetNumber} wird mit einer Kopie von „{source.Name}“ überschrieben. Fortfahren?", "Profil kopieren")) return;
+        if (!Confirm(L("Slot {0} wird mit einer Kopie von „{1}“ überschrieben. Fortfahren?", targetNumber, source.Name), L("Profil kopieren"))) return;
         var data = await _session.RunAsync(d => d.ReadSector(source.Sector, verify: true));
         await WriteSlotAsync(target, data);
-        SetStatus($"„{source.Name}“ nach Slot {targetNumber} kopiert.", "ok");
+        SetStatus(L("„{0}“ nach Slot {1} kopiert.", source.Name, targetNumber), "ok");
     }
 
     private async Task ResetAsync(SlotItem slot)
     {
-        if (!Confirm($"Slot {slot.Number} („{slot.Name}“) bekommt wieder das Werksprofil {slot.Number}: DPI, Tasten, Beleuchtung und Name gehen verloren. Fortfahren?", "Werkseinstellung")) return;
+        if (!Confirm(L("Slot {0} („{1}“) bekommt wieder das Werksprofil {0}: DPI, Tasten, Beleuchtung und Name gehen verloren. Fortfahren?", slot.Number, slot.Name), L("Werkseinstellung"))) return;
         var rom = await _session.RunAsync(d => d.ReadSector((ushort)(G502.Rom + slot.Number), verify: true));
         await WriteSlotAsync(slot.Sector, Crc16.Seal(rom));
-        SetStatus($"Slot {slot.Number} auf Werkseinstellung zurückgesetzt.", "ok");
+        SetStatus(L("Slot {0} auf Werkseinstellung zurückgesetzt.", slot.Number), "ok");
     }
 
     /// <summary>Write a whole profile sector; reload it if it is the active one; then refresh.</summary>

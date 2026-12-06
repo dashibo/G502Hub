@@ -13,6 +13,7 @@ public static partial class HidKeys
     public const byte LCtrl = 0x01, LShift = 0x02, LAlt = 0x04, LWin = 0x08,
                       RCtrl = 0x10, RShift = 0x20, RAlt = 0x40, RWin = 0x80;
 
+    /// <summary>Media keys with German names (translation keys): show them with <see cref="ConsumerName"/>.</summary>
     public static readonly IReadOnlyDictionary<ushort, string> Consumer = new Dictionary<ushort, string>
     {
         [0x00CD] = "Play/Pause", [0x00B5] = "Nächster Titel", [0x00B6] = "Vorheriger Titel",
@@ -105,27 +106,27 @@ public static partial class HidKeys
     public static string KeyName(byte usage)
     {
         if (usage == 0) return "";
-        if (!HidToScan.TryGetValue(usage, out int sc)) return $"Taste 0x{usage:X2}";
+        if (!HidToScan.TryGetValue(usage, out int sc)) return L("Taste 0x{0:X2}", usage);
         int lParam = (sc & 0xFF) << 16 | ((sc & 0xE000) == 0xE000 ? 1 << 24 : 0);
         var sb = new StringBuilder(64);
         int n = GetKeyNameTextW(lParam, sb, sb.Capacity);
-        return n > 0 ? sb.ToString() : $"Taste 0x{usage:X2}";
+        return n > 0 ? sb.ToString() : L("Taste 0x{0:X2}", usage);
     }
 
     public static string ComboName(byte modifiers, byte usage)
     {
         var parts = new List<string>();
-        if ((modifiers & (LCtrl | RCtrl)) != 0) parts.Add("Strg");
-        if ((modifiers & (LShift | RShift)) != 0) parts.Add("Umschalt");
+        if ((modifiers & (LCtrl | RCtrl)) != 0) parts.Add(L("Strg"));
+        if ((modifiers & (LShift | RShift)) != 0) parts.Add(L("Umschalt"));
         if ((modifiers & LAlt) != 0) parts.Add("Alt");
         if ((modifiers & RAlt) != 0) parts.Add("AltGr");
         if ((modifiers & (LWin | RWin)) != 0) parts.Add("Win");
         if (usage != 0) parts.Add(KeyName(usage));
-        return parts.Count == 0 ? "keine Taste" : string.Join(" + ", parts);
+        return parts.Count == 0 ? L("keine Taste") : string.Join(" + ", parts);
     }
 
     public static string ConsumerName(ushort usage) =>
-        Consumer.TryGetValue(usage, out var n) ? n : $"Medien 0x{usage:X4}";
+        Consumer.TryGetValue(usage, out var n) ? L(n) : L("Medien 0x{0:X4}", usage);
 
     [LibraryImport("user32.dll")]
     private static partial uint MapVirtualKeyW(uint code, uint mapType);

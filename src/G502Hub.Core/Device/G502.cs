@@ -14,7 +14,7 @@ public sealed record OnboardInfo(
 public sealed record LedZone(int Index, int Location, IReadOnlyDictionary<int, int> Effects)
 {
     /// <summary>Effect id -> effect index in this zone (setZoneEffect takes the index).</summary>
-    public string Name => Location switch { 1 => "DPI-Leiste", 2 => "Logo", _ => $"Zone {Location}" };
+    public string Name => Location switch { 1 => L("DPI-Leiste"), 2 => L("Logo"), _ => L("Zone {0}", Location) };
 }
 
 public sealed class WriteDesyncException(string message) : IOException(message);
@@ -207,7 +207,7 @@ public sealed class G502 : IDisposable
             if (again.AsSpan().SequenceEqual(data)) return data;
             data = again;
         }
-        throw new IOException($"Sektor 0x{sector:X4} lässt sich nicht stabil lesen");
+        throw new IOException(L("Sektor 0x{0:X4} lässt sich nicht stabil lesen", sector));
     }
 
     private byte[] ReadSectorOnce(ushort sector)
@@ -234,10 +234,10 @@ public sealed class G502 : IDisposable
     {
         using var _ = DeviceLock.Acquire();
         var info = GetOnboardInfo();
-        if (sector >= Rom || sector >= info.SectorCount) throw new ArgumentException($"Sektor 0x{sector:X4} ist nicht beschreibbar");
-        if (data.Length != info.SectorSize) throw new ArgumentException($"Sektor muss {info.SectorSize} Bytes lang sein");
+        if (sector >= Rom || sector >= info.SectorCount) throw new ArgumentException(L("Sektor 0x{0:X4} ist nicht beschreibbar", sector));
+        if (data.Length != info.SectorSize) throw new ArgumentException(L("Sektor muss {0} Bytes lang sein", info.SectorSize));
         bool sealedOk = Crc16.IsValid(data);
-        if (!sealedOk && !allowBadCrc) throw new InvalidOperationException("Sektor mit falscher CRC wird nicht geschrieben");
+        if (!sealedOk && !allowBadCrc) throw new InvalidOperationException(L("Sektor mit falscher CRC wird nicht geschrieben"));
         int differing = 0;
         const int attempts = 6;
         for (int attempt = 0; attempt < attempts; attempt++)
@@ -263,7 +263,7 @@ public sealed class G502 : IDisposable
             }
             Thread.Sleep(200 * (attempt + 1)); // spread the attempts over a burst of lost requests
         }
-        throw new IOException($"Rücklesen von Sektor 0x{sector:X4} stimmt nach {attempts} Versuchen nicht ({differing} Bytes abweichend)");
+        throw new IOException(L("Rücklesen von Sektor 0x{0:X4} stimmt nach {1} Versuchen nicht ({2} Bytes abweichend)", sector, attempts, differing));
     }
 
     private void WriteOnce(ushort sector, byte[] data, bool sealedOk)
@@ -283,7 +283,7 @@ public sealed class G502 : IDisposable
             chunks++;
             int count = r[0] << 8 | r[1];
             if (count != 0 && count != chunks)
-                throw new WriteDesyncException($"Maus meldet Block {count}, gesendet {chunks}");
+                throw new WriteDesyncException(L("Maus meldet Block {0}, gesendet {1}", count, chunks));
         }
         try
         {
@@ -313,7 +313,7 @@ public sealed class G502 : IDisposable
 
     /// <summary>The user directory, or the ROM one if the user one was never written.</summary>
     public ProfileDirectory ReadDirectory() =>
-        UserDirectory() ?? ProfileDirectory.Decode(ReadSector(Rom)) ?? throw new InvalidDataException("kein Profilverzeichnis");
+        UserDirectory() ?? ProfileDirectory.Decode(ReadSector(Rom)) ?? throw new InvalidDataException(L("kein Profilverzeichnis"));
 
     public void WriteDirectory(ProfileDirectory dir) => WriteSector(0x0000, dir.Encode(GetOnboardInfo().SectorSize));
 
@@ -325,7 +325,7 @@ public sealed class G502 : IDisposable
     {
         using var _ = DeviceLock.Acquire();
         var info = GetOnboardInfo();
-        var rom = (ProfileDirectory.Decode(ReadSector(Rom)) ?? throw new InvalidDataException("kein ROM-Verzeichnis"))
+        var rom = (ProfileDirectory.Decode(ReadSector(Rom)) ?? throw new InvalidDataException(L("kein ROM-Verzeichnis")))
             .Entries.Take(info.ProfileCount).ToList();
         for (int n = 1; n <= rom.Count; n++) WriteSector((ushort)n, Crc16.Seal(ReadSector(rom[n - 1].Sector)));
         var entries = rom.Select((e, i) => new DirEntry((ushort)(i + 1), e.Enabled)).ToList();
@@ -431,7 +431,7 @@ public sealed class G502 : IDisposable
     {
         var z = LedZones()[zone];
         if (!z.Effects.TryGetValue((int)effect.Effect, out int effectIndex))
-            throw new ArgumentException($"Zone {zone} kennt Effekt 0x{(byte)effect.Effect:X2} nicht");
+            throw new ArgumentException(L("Zone {0} kennt Effekt 0x{1:X2} nicht", zone, (byte)effect.Effect));
         var p = effect.Encode();
         if (effect.Effect == LedEffectType.Fixed) p[4] = 0x02; // no ramp, as G HUB does for live colors
         var parameters = new byte[13];

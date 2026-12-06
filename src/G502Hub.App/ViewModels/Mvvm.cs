@@ -8,6 +8,28 @@ public abstract class ObservableObject : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    // every view model, so a language switch can refresh all bound texts at once
+    private static readonly List<WeakReference<ObservableObject>> Live = [];
+
+    static ObservableObject() => Loc.Changed += RefreshAll;
+
+    protected ObservableObject()
+    {
+        lock (Live) Live.Add(new WeakReference<ObservableObject>(this));
+    }
+
+    /// <summary>Tells the UI that every property may have changed (texts in another language).</summary>
+    private static void RefreshAll()
+    {
+        List<ObservableObject> alive = [];
+        lock (Live)
+        {
+            Live.RemoveAll(r => !r.TryGetTarget(out _));
+            foreach (var r in Live) if (r.TryGetTarget(out var o)) alive.Add(o);
+        }
+        foreach (var o in alive) o.PropertyChanged?.Invoke(o, new PropertyChangedEventArgs(string.Empty));
+    }
+
     protected bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {
         if (EqualityComparer<T>.Default.Equals(field, value)) return false;

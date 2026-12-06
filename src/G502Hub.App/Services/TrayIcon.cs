@@ -29,6 +29,7 @@ public sealed class TrayIcon : IDisposable
         _icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) _show(); };
         _icon.ContextMenuStrip.Opening += (_, _) => BuildMenu();
         vm.PropertyChanged += OnVmChanged;
+        G502Hub.Core.Localization.Loc.Changed += UpdateText;
         UpdateText();
     }
 
@@ -40,7 +41,7 @@ public sealed class TrayIcon : IDisposable
 
     private void UpdateText()
     {
-        var text = _vm.IsConnected ? $"G502 Hub · {_vm.ProfileChip} · {_vm.DpiChip}" : "G502 Hub · Maus nicht verbunden";
+        var text = _vm.IsConnected ? $"G502 Hub · {_vm.ProfileChip} · {_vm.DpiChip}" : "G502 Hub · " + L("Maus nicht verbunden");
         _icon.Text = text.Length > 63 ? text[..63] : text; // Windows limit
     }
 
@@ -48,12 +49,12 @@ public sealed class TrayIcon : IDisposable
     {
         var menu = _icon.ContextMenuStrip!;
         menu.Items.Clear();
-        menu.Items.Add(new ToolStripLabel(_vm.IsConnected ? $"{_vm.ProfileChip} · {_vm.DpiChip}" : "Maus nicht verbunden") { ForeColor = Color.Gray });
+        menu.Items.Add(new ToolStripLabel(_vm.IsConnected ? $"{_vm.ProfileChip} · {_vm.DpiChip}" : L("Maus nicht verbunden")) { ForeColor = Color.Gray });
         menu.Items.Add(new ToolStripSeparator());
-        var open = new ToolStripMenuItem("G502 Hub öffnen", null, (_, _) => _show()) { Font = new Font(menu.Font, System.Drawing.FontStyle.Bold) };
+        var open = new ToolStripMenuItem(L("G502 Hub öffnen"), null, (_, _) => _show()) { Font = new Font(menu.Font, System.Drawing.FontStyle.Bold) };
         menu.Items.Add(open);
 
-        var profiles = new ToolStripMenuItem("Profil wechseln") { Enabled = _vm.IsConnected && _vm.Slots.Count > 0 };
+        var profiles = new ToolStripMenuItem(L("Profil wechseln")) { Enabled = _vm.IsConnected && _vm.Slots.Count > 0 };
         foreach (var slot in _vm.Slots)
         {
             var s = slot;
@@ -65,18 +66,18 @@ public sealed class TrayIcon : IDisposable
         }
         menu.Items.Add(profiles);
 
-        var live = new ToolStripMenuItem("Live-Effekt") { Enabled = _vm.IsConnected && _vm.CanEdit };
+        var live = new ToolStripMenuItem(L("Live-Effekt")) { Enabled = _vm.IsConnected && _vm.CanEdit };
         foreach (var item in _vm.LiveEffects)
         {
             var it = item;
             live.DropDownItems.Add(new ToolStripMenuItem(it.Label, null, (_, _) => it.Pick.Execute(null)) { Checked = it.IsSelected, Enabled = it.IsEnabled });
         }
         live.DropDownItems.Add(new ToolStripSeparator());
-        live.DropDownItems.Add(new ToolStripMenuItem("Aus", null, (_, _) => _vm.LiveOffCommand.Execute(null)) { Checked = !_vm.LiveEffects.Any(l => l.IsSelected) });
+        live.DropDownItems.Add(new ToolStripMenuItem(L("Aus"), null, (_, _) => _vm.LiveOffCommand.Execute(null)) { Checked = !_vm.LiveEffects.Any(l => l.IsSelected) });
         menu.Items.Add(live);
 
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Beenden", null, (_, _) => _exit()));
+        menu.Items.Add(new ToolStripMenuItem(L("Beenden"), null, (_, _) => _exit()));
     }
 
     /// <summary>Tell the user once per session where the app went when the window was closed.</summary>
@@ -84,8 +85,8 @@ public sealed class TrayIcon : IDisposable
     {
         if (_hintShown) return;
         _hintShown = true;
-        _icon.ShowBalloonTip(4000, "G502 Hub läuft weiter",
-            "Live-Effekte und Einblendungen bleiben aktiv. Öffnen per Klick aufs Symbol, Beenden per Rechtsklick.", ToolTipIcon.Info);
+        _icon.ShowBalloonTip(4000, L("G502 Hub läuft weiter"),
+            L("Live-Effekte und Einblendungen bleiben aktiv. Öffnen per Klick aufs Symbol, Beenden per Rechtsklick."), ToolTipIcon.Info);
     }
 
     /// <summary>A small drawn mouse (own artwork) in the accent colour.</summary>
@@ -113,6 +114,7 @@ public sealed class TrayIcon : IDisposable
     public void Dispose()
     {
         _vm.PropertyChanged -= OnVmChanged;
+        G502Hub.Core.Localization.Loc.Changed -= UpdateText;
         _icon.Visible = false;
         _icon.Dispose();
     }

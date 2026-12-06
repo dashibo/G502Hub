@@ -111,7 +111,7 @@ public sealed partial class MainViewModel
             await _session.RunAsync(d => { d.SetCurrentDpiIndex(index); return true; });
             _stateVersion++;
             UpdateChips();
-            SetStatus($"DPI-Stufe {index + 1} aktiv: {item.Dpi} DPI", "ok");
+            SetStatus(L("DPI-Stufe {0} aktiv: {1} DPI", index + 1, item.Dpi), "ok");
         }
         catch (Exception e) { ShowError(e); }
     }

@@ -15,6 +15,8 @@ public partial class App : Application
     /// </summary>
     protected override void OnStartup(StartupEventArgs e)
     {
+        G502Hub.Core.Localization.Loc.SetLanguage(Services.AppSettings.Load().Language);
+
         // after installing or updating, the new copy waits until the old one has quit
         int wait = Array.IndexOf(e.Args, "--wait-pid");
         if (wait >= 0 && wait + 1 < e.Args.Length && int.TryParse(e.Args[wait + 1], out var pid))
@@ -35,6 +37,7 @@ public partial class App : Application
         }
         if (e.Args.Contains("--exit")) { Shutdown(); return; } // nothing is running
         base.OnStartup(e);
+        Services.UiTranslator.Init();
         ShutdownMode = ShutdownMode.OnExplicitShutdown; // the window may be hidden in the tray
 
         var window = new MainWindow();
@@ -58,8 +61,9 @@ public partial class App : Application
     /// <summary>"--uninstall", from Windows Settings › Apps or the button in the app.</summary>
     private void Uninstall(bool first)
     {
-        if (MessageBox.Show("G502 Hub deinstallieren?\n\nDie Maus arbeitet danach mit den Profilen weiter, die in ihr gespeichert sind.",
-                "G502 Hub deinstallieren", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+        var caption = L("G502 Hub deinstallieren");
+        if (MessageBox.Show(L("G502 Hub deinstallieren?\n\nDie Maus arbeitet danach mit den Profilen weiter, die in ihr gespeichert sind."),
+                caption, MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
         {
             Shutdown();
             return;
@@ -71,16 +75,16 @@ public partial class App : Application
             try { _single!.WaitOne(30_000); } catch (AbandonedMutexException) { /* it has gone */ }
         }
         bool removeData = MessageBox.Show(
-            $"Auch deine Einstellungen, Regeln, Makros und Backups löschen?\n\n{Services.Installer.DataDir}\n\n„Nein“ behält sie, falls du G502 Hub später wieder installierst.",
-            "G502 Hub deinstallieren", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+            L("Auch deine Einstellungen, Regeln, Makros und Backups löschen?\n\n{0}\n\n„Nein“ behält sie, falls du G502 Hub später wieder installierst.", Services.Installer.DataDir),
+            caption, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
         try
         {
             Services.Installer.Uninstall(removeData);
-            MessageBox.Show("G502 Hub wurde entfernt.", "G502 Hub deinstallieren", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(L("G502 Hub wurde entfernt."), caption, MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Deinstallieren fehlgeschlagen: " + ex.Message, "G502 Hub deinstallieren", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(L("Deinstallieren fehlgeschlagen: {0}", ex.Message), caption, MessageBoxButton.OK, MessageBoxImage.Error);
         }
         Shutdown();
     }

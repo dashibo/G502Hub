@@ -6,22 +6,37 @@ namespace G502Hub.App.ViewModels;
 /// <summary>A selectable tile (effect, zone, report rate, action...).</summary>
 public sealed class ChoiceItem(string label, object value, ICommand pick) : ObservableObject
 {
+    private readonly string? _tooltip;
+    private readonly Func<string>? _tooltipOf;
+
+    /// <summary>Label and Tooltip are German source texts, translated each time they are read,
+    /// so items built once follow a language switch.</summary>
+    public bool Localized { get; init; }
+
     /// <summary>What the choice does, shown on hover.</summary>
-    public string? Tooltip { get; init; }
+    public string? Tooltip
+    {
+        get => _tooltipOf is not null ? _tooltipOf() : Localized && _tooltip is not null ? L(_tooltip) : _tooltip;
+        init => _tooltip = value;
+    }
+
+    /// <summary>A tooltip with values in it, built in the current language when it is read.</summary>
+    public Func<string>? TooltipOf { init => _tooltipOf = value; }
 
     private bool _isSelected;
     private bool _isEnabled = true;
 
-    public string Label { get; } = label;
+    public string Label => Localized ? L(label) : label;
     public object Value { get; } = value;
     public ICommand Pick { get; } = pick;
     public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
     public bool IsEnabled { get => _isEnabled; set => Set(ref _isEnabled, value); }
 }
 
-public sealed class ChoiceGroup(string title, IReadOnlyList<ChoiceItem> items)
+public sealed class ChoiceGroup(string title, IReadOnlyList<ChoiceItem> items) : ObservableObject
 {
-    public string Title { get; } = title;
+    /// <summary>The title is a German source text, shown in the current language.</summary>
+    public string Title => L(title);
     public IReadOnlyList<ChoiceItem> Items { get; } = items;
 }
 
@@ -31,7 +46,7 @@ public sealed class DpiLevelItem : ObservableObject
     private bool _isDefault, _isSniper, _isSelected;
 
     public required int Index { get; init; }
-    public string Label => $"Stufe {Index + 1}";
+    public string Label => L("Stufe {0}", Index + 1);
     public int Dpi { get => _dpi; set { if (Set(ref _dpi, value)) Raise(nameof(DpiText)); } }
     public string DpiText
     {
@@ -64,10 +79,12 @@ public sealed class SlotItem : ObservableObject
     public required ICommand Activate { get; init; }
     public required ICommand ToggleCycle { get; init; }
     public required ICommand Rename { get; init; }
-    public IReadOnlyList<SlotAction> Actions { get; set; } = [];
+    private IReadOnlyList<SlotAction> _actions = [];
+    public IReadOnlyList<SlotAction> Actions { get => _actions; set => Set(ref _actions, value); }
 }
 
-/// <summary>A button label on the drawn mouse. Left-side labels are anchored at their right edge.</summary>
+/// <summary>A button label on the drawn mouse. Left-side labels are anchored at their right edge.
+/// The full name is a German source text, shown in the current language.</summary>
 public sealed class ButtonSpot(int slot, string label, string fullName, double x, double y, bool leftSide, ICommand pick) : ObservableObject
 {
     private bool _isSelected;
@@ -82,7 +99,7 @@ public sealed class ButtonSpot(int slot, string label, string fullName, double x
 
     public int Slot { get; } = slot;
     public string Label { get; } = label;
-    public string FullName { get; } = fullName;
+    public string FullName => L(fullName);
     public double X { get; } = x;
     public double Y { get; } = y;
     public ICommand Pick { get; } = pick;

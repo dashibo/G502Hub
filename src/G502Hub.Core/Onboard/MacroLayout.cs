@@ -30,7 +30,7 @@ public static class MacroLayout
             int room = sectorSize - 2 - offset; // the CRC sits in the last two bytes
             if (!last && bytes.Length + JumpLength > room || last && bytes.Length > room)
             {
-                if (page + 1 >= sectors.Count) throw new InvalidOperationException("Das Makro ist zu lang für den freien Speicher der Maus.");
+                if (page + 1 >= sectors.Count) throw new InvalidOperationException(L("Das Makro ist zu lang für den freien Speicher der Maus."));
                 MacroCodec.EncodeStep(new MacroStep(MacroOp.Jump, 0, sectors[page + 1], 0)).CopyTo(buffer, offset);
                 result.Add((sectors[page], Crc16.Seal(buffer)));
                 page++;

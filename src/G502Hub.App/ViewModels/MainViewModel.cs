@@ -14,8 +14,12 @@ namespace G502Hub.App.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    public static readonly string[] ButtonNames =
+    /// <summary>German source names of the buttons by slot; <see cref="ButtonNames"/> gives them translated.</summary>
+    private static readonly string[] ButtonKeys =
         ["Linke Taste", "Rechte Taste", "Mittlere Taste", "G4 · Zurück", "G5 · Vor", "G6 · Sniper", "G7", "G8", "G9", "Tilt rechts", "Tilt links"];
+
+    /// <summary>The button names by slot in the current language.</summary>
+    public static string[] ButtonNames => Array.ConvertAll(ButtonKeys, k => L(k));
 
     private readonly DeviceSession _session = new();
     private readonly Dispatcher _ui = Application.Current.Dispatcher;
@@ -30,7 +34,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     // ---- connection / device state
     private bool _isConnected, _isBusy, _romActive, _canEdit;
-    private string _status = "Suche G502 HERO …", _statusKind = "info";
+    private string _status = L("Suche G502 HERO …"), _statusKind = "info";
     private string _deviceName = "G502 HERO", _firmware = "", _profileChip = "—", _dpiChip = "—";
     private string _conflictWarning = "";
     private string _page = "light";
@@ -63,8 +67,10 @@ public sealed partial class MainViewModel : ObservableObject
         {
             IsConnected = false;
             _runner.StopAll(); // lets go of anything an app macro holds down
-            SetStatus("Maus getrennt. Sobald sie wieder steckt, verbindet sich G502 Hub von selbst.", "error");
+            SetStatus(L("Maus getrennt. Sobald sie wieder steckt, verbindet sich G502 Hub von selbst."), "error");
         });
+        // the app lives as long as this view model, so the static event holds nothing too long
+        Loc.Changed += () => _ui.BeginInvoke(OnLanguageChanged);
 
         _liveDpiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
         _liveDpiTimer.Tick += async (_, _) =>
@@ -90,7 +96,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 // The mouse sometimes stops answering for a second or two. Nothing was committed
                 // (a write is only committed when complete), so simply try again a little later.
-                SetStatus($"Die Maus antwortet gerade nicht – neuer Versuch ({_saveFailures}/5) …", "warn");
+                SetStatus(L("Die Maus antwortet gerade nicht – neuer Versuch ({0}/5) …", _saveFailures), "warn");
                 _autoSaveTimer.Interval = TimeSpan.FromSeconds(2);
                 _autoSaveTimer.Start();
             }
@@ -134,8 +140,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string PageTitle => Page switch
     {
-        "light" => "LIGHTSYNC", "assign" => "ZUWEISUNGEN", "sens" => "EMPFINDLICHKEIT", "prof" => "PROFILE",
-        "macro" => "MAKROS", "games" => "SPIELE & APPS", "settings" => "EINSTELLUNGEN", _ => "INFO",
+        "light" => "LIGHTSYNC", "assign" => L("ZUWEISUNGEN"), "sens" => L("EMPFINDLICHKEIT"), "prof" => L("PROFILE"),
+        "macro" => L("MAKROS"), "games" => L("SPIELE & APPS"), "settings" => L("EINSTELLUNGEN"), _ => "INFO",
     };
 
     public bool ShowMouse => Page is not ("prof" or "macro" or "games");
@@ -143,7 +149,7 @@ public sealed partial class MainViewModel : ObservableObject
     public bool ShowHotspots => Page is "assign" or "sens";
 
     public bool IsConnected { get => _isConnected; private set { if (Set(ref _isConnected, value)) Raise(nameof(ConnectionText)); } }
-    public string ConnectionText => IsConnected ? "Verbunden" : "Nicht verbunden";
+    public string ConnectionText => IsConnected ? L("Verbunden") : L("Nicht verbunden");
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public string StatusKind { get => _statusKind; private set => Set(ref _statusKind, value); }
@@ -160,7 +166,7 @@ public sealed partial class MainViewModel : ObservableObject
     public bool CanEdit { get => _canEdit; private set => Set(ref _canEdit, value); }
 
     public bool IsDirty { get => _dirty; private set { if (Set(ref _dirty, value)) Raise(nameof(DirtyText)); } }
-    public string DirtyText => IsDirty ? "Ungespeicherte Änderungen" : "";
+    public string DirtyText => IsDirty ? L("Ungespeicherte Änderungen") : "";
 
     public string AboutText { get; private set; } = "";
 
@@ -181,10 +187,39 @@ public sealed partial class MainViewModel : ObservableObject
         var names = Process.GetProcesses().Select(p => p.ProcessName.ToLowerInvariant()).ToHashSet();
         var found = new List<string>();
         if (names.Any(n => n.StartsWith("lghub"))) found.Add("Logitech G HUB");
-        if (names.Any(n => n.StartsWith("logi_lamparray"))) found.Add("Logitech LampArray-Dienst (Rest von G HUB)");
+        if (names.Any(n => n.StartsWith("logi_lamparray"))) found.Add(L("Logitech LampArray-Dienst (Rest von G HUB)"));
         if (names.Contains("openrgb")) found.Add("OpenRGB");
         ConflictWarning = found.Count == 0 ? ""
-            : "Läuft gerade: " + string.Join(", ", found) + ". Diese Programme können Beleuchtung und Profile überschreiben.";
+            : L("Läuft gerade: {0}. Diese Programme können Beleuchtung und Profile überschreiben.", string.Join(", ", found));
+    }
+
+    /// <summary>
+    /// After a language switch: every view model raises PropertyChanged for all properties, so
+    /// computed texts follow by themselves. Texts stored in properties or built into items are
+    /// made again here in the new language.
+    /// </summary>
+    private void OnLanguageChanged()
+    {
+        DetectConflicts();
+        UpdateAboutText();
+        UpdateChips();
+        foreach (var slot in Slots)
+        {
+            // a slot without a name of its own shows the default name in the current language
+            slot.Name = SlotDisplayName(slot.Name, slot.Number);
+            if (_slotProfiles.TryGetValue(slot.Sector, out var p))
+            {
+                slot.Info = SlotInfo(p);
+                slot.LedInfo = SlotLedInfo(p);
+            }
+            slot.Actions = BuildSlotActions(slot, _slotEntries);
+        }
+        RebuildProfileChoices();
+        RefreshHotspotLabels();
+        LoadMacroList();
+        ShowMacro();
+        if (!Settings.RulesEnabled) ActiveRuleText = L("Automatik aus");
+        _coverKey = null; // the cover text is written again on the next tick
     }
 
     // =================================================================== loading
@@ -229,13 +264,13 @@ public sealed partial class MainViewModel : ObservableObject
                 RaiseProfilePopup();
             }
             SetStatus(RomActive
-                ? "Die Maus nutzt ihre Werksprofile. Unter „Profile“ die Nutzerprofile einrichten, um Einstellungen zu speichern."
-                : "Bereit.", RomActive ? "warn" : "ok");
+                ? L("Die Maus nutzt ihre Werksprofile. Unter „Profile“ die Nutzerprofile einrichten, um Einstellungen zu speichern.")
+                : L("Bereit."), RomActive ? "warn" : "ok");
         }
         catch (G502Hub.Core.Hidpp.DeviceNotFoundException e)
         {
             IsConnected = false;
-            SetStatus("G502 HERO nicht gefunden. Ist sie eingesteckt? " + e.Message, "error");
+            SetStatus(L("G502 HERO nicht gefunden. Ist sie eingesteckt? {0}", e.Message), "error");
         }
         finally
         {
@@ -260,15 +295,25 @@ public sealed partial class MainViewModel : ObservableObject
             IsDirty = false;
         }
 
-        AboutText = $"{s.Name}\nUSB 046D:C08B · HID++ 4.2\nFirmware: {s.Firmware}\n" +
-                    $"Onboard: Format {s.Info.ProfileFormat}, {s.Info.ProfileCount} Profile, {s.Info.SectorCount} × {s.Info.SectorSize} B\n" +
-                    $"Aktiv: {(RomActive ? $"Werksprofil {s.Current - G502.Rom}" : $"Sektor 0x{s.Current:X4}")}\n\nFeatures:\n{s.Features}";
-        Raise(nameof(AboutText));
+        _snapshot = s;
+        UpdateAboutText();
 
         LoadSlots(s);
         RebuildProfileChoices();
         if (!keepWorking) LoadWorkingIntoPages();
         UpdateChips(s.Dpi);
+    }
+
+    private Snapshot? _snapshot;
+
+    private void UpdateAboutText()
+    {
+        if (_snapshot is not { } s) return;
+        AboutText = $"{s.Name}\nUSB 046D:C08B · HID++ 4.2\nFirmware: {s.Firmware}\n" +
+                    L("Onboard: Format {0}, {1} Profile, {2} × {3} B", s.Info.ProfileFormat, s.Info.ProfileCount, s.Info.SectorCount, s.Info.SectorSize) + "\n" +
+                    (RomActive ? L("Aktiv: Werksprofil {0}", s.Current - G502.Rom) : L("Aktiv: Sektor 0x{0:X4}", s.Current)) +
+                    $"\n\nFeatures:\n{s.Features}";
+        Raise(nameof(AboutText));
     }
 
     /// <summary>
@@ -296,20 +341,20 @@ public sealed partial class MainViewModel : ObservableObject
                 Library.AppButtons.Remove(G502Hub.App.Services.MacroLibrary.ButtonKey(sector, false, 0));
             if (_working is not null && broken.Contains(_currentSector)) _working.Buttons[0] = MouseButtonBinding.Button(0);
             RefreshAssignmentSelection();
-            SetStatus($"Sicherheit: Die linke Taste war in Profil {string.Join(", ", broken)} nicht Linksklick und wurde zurückgesetzt.", "warn");
+            SetStatus(L("Sicherheit: Die linke Taste war in Profil {0} nicht Linksklick und wurde zurückgesetzt.", string.Join(", ", broken)), "warn");
         }
         catch (Exception e) { ShowError(e); }
     }
 
     private void UpdateChips(int? liveDpi = null)
     {
-        ProfileChip = RomActive ? $"WERKSPROFIL {_currentSector - G502.Rom}"
-            : Slots.FirstOrDefault(x => x.Sector == _currentSector) is { } slot && slot.Name != $"Profil {slot.Number}"
-                ? $"PROFIL {_currentSector} · {slot.Name.ToUpperInvariant()}" : $"PROFIL {_currentSector}";
+        ProfileChip = RomActive ? L("WERKSPROFIL {0}", _currentSector - G502.Rom)
+            : Slots.FirstOrDefault(x => x.Sector == _currentSector) is { } slot && slot.Name != DefaultSlotName(slot.Number)
+                ? L("PROFIL {0} · {1}", _currentSector, slot.Name.ToUpperInvariant()) : L("PROFIL {0}", _currentSector);
         var levels = _working?.DpiLevels() ?? [];
         if (levels.Count == 0) { DpiChip = liveDpi is int d ? $"{d} DPI" : "—"; return; }
         int idx = Math.Clamp(_currentDpiIndex, 0, levels.Count - 1);
-        DpiChip = $"{levels[idx].Dpi} DPI · STUFE {idx + 1}/{levels.Count}";
+        DpiChip = L("{0} DPI · STUFE {1}/{2}", levels[idx].Dpi, idx + 1, levels.Count);
     }
 
     private void LoadWorkingIntoPages()
@@ -348,7 +393,7 @@ public sealed partial class MainViewModel : ObservableObject
         _stateVersion++;
         int generation = _editGeneration;
         WriteSensitivityToProfile();
-        SetStatus("Speichere auf der Maus …");
+        SetStatus(L("Speichere auf der Maus …"));
         var sector = _currentSector;
         var profile = _working.Clone();
         int dpiIndex = Math.Clamp(_currentDpiIndex, 0, Math.Max(0, profile.DpiLevels().Count - 1));
@@ -375,7 +420,8 @@ public sealed partial class MainViewModel : ObservableObject
         if (generation == _editGeneration)
         {
             IsDirty = false;
-            SetStatus("Gespeichert." + (_session.LastBackupPath is string b ? $" Backup dieser Sitzung: {System.IO.Path.GetFileName(b)}" : ""), "ok");
+            SetStatus(_session.LastBackupPath is string b
+                ? L("Gespeichert. Backup dieser Sitzung: {0}", System.IO.Path.GetFileName(b)) : L("Gespeichert."), "ok");
         }
         else
         {
@@ -389,11 +435,11 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             var path = await _session.EnsureBackupAsync();
-            if (StatusKind != "error" && !_saving) SetStatus($"Bereit. Backup des Mausspeichers: {System.IO.Path.GetFileName(path)}", RomActive ? "warn" : "ok");
+            if (StatusKind != "error" && !_saving) SetStatus(L("Bereit. Backup des Mausspeichers: {0}", System.IO.Path.GetFileName(path)), RomActive ? "warn" : "ok");
         }
         catch (Exception e)
         {
-            SetStatus("Backup fehlgeschlagen – Schreiben ist trotzdem geschützt, es wird beim Speichern erneut versucht: " + e.Message, "warn");
+            SetStatus(L("Backup fehlgeschlagen – Schreiben ist trotzdem geschützt, es wird beim Speichern erneut versucht: {0}", e.Message), "warn");
         }
     }
 

@@ -41,6 +41,37 @@ public sealed partial class MainViewModel
         set { Settings.ShowProfilePopup = value; SaveSettings(nameof(ShowProfilePopup)); }
     }
 
+    // ---------------------------------------------------------------- language
+
+    public bool LanguageAuto
+    {
+        get => Settings.Language is not (Loc.German or Loc.English);
+        set { if (value) ChangeLanguage(""); }
+    }
+
+    public bool LanguageGerman
+    {
+        get => Settings.Language == Loc.German;
+        set { if (value) ChangeLanguage(Loc.German); }
+    }
+
+    public bool LanguageEnglish
+    {
+        get => Settings.Language == Loc.English;
+        set { if (value) ChangeLanguage(Loc.English); }
+    }
+
+    /// <summary>Takes effect at once: the XAML texts and every bound text switch over.</summary>
+    private void ChangeLanguage(string code)
+    {
+        if (Settings.Language == code) return;
+        Settings.Language = code;
+        try { Settings.Save(); }
+        catch (Exception e) { ShowError(e); }
+        Loc.SetLanguage(code);
+        Raise(nameof(LanguageAuto), nameof(LanguageGerman), nameof(LanguageEnglish));
+    }
+
     private void SaveSettings(string property)
     {
         try { Settings.Save(); }

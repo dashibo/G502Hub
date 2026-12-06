@@ -94,7 +94,7 @@ public sealed class LiveLighting(DeviceSession session) : IDisposable
                     if (sendLogo) lastLogo = logo;
                     failures = 0;
                 }
-                catch (InvalidOperationException) { Failed?.Invoke("Maus nicht verbunden"); return; }
+                catch (InvalidOperationException) { Failed?.Invoke(L("Maus nicht verbunden")); return; }
                 catch (Exception) when (++failures < 100) { /* lost frame: the next one follows */ }
                 catch (Exception e) { Failed?.Invoke(e.Message); return; }
             }

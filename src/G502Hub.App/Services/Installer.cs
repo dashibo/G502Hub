@@ -51,13 +51,14 @@ public static class Installer
     /// <summary>Copy this EXE into the install folder, add shortcuts and the uninstall entry.</summary>
     public static void Install(bool desktopShortcut)
     {
-        if (!IsSingleFile) throw new InvalidOperationException("Installieren geht nur mit der fertigen EXE (dist\\G502Hub.exe).");
+        if (!IsSingleFile) throw new InvalidOperationException(L("Installieren geht nur mit der fertigen EXE (dist\\G502Hub.exe)."));
         var source = Environment.ProcessPath!;
         Directory.CreateDirectory(InstallDir);
         if (!RunningInstalled) File.Copy(source, InstalledExe, overwrite: true);
 
-        CreateShortcut(StartMenuLink, InstalledExe, "Maus-Software für die Logitech G502 HERO");
-        if (desktopShortcut) CreateShortcut(DesktopLink, InstalledExe, "Maus-Software für die Logitech G502 HERO");
+        var description = L("Maus-Software für die Logitech G502 HERO");
+        CreateShortcut(StartMenuLink, InstalledExe, description);
+        if (desktopShortcut) CreateShortcut(DesktopLink, InstalledExe, description);
         Register();
         if (AppSettings.StartWithWindows) AppSettings.SetStartWithWindows(true, InstalledExe); // autostart follows the copy
     }

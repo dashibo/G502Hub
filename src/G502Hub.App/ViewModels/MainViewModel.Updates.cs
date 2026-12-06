@@ -26,14 +26,14 @@ public sealed partial class MainViewModel
     public string AppVersion => $"Version {Installer.VersionText}";
 
     public string InstallText =>
-        Installer.RunningInstalled ? $"Installiert in {Installer.InstallDir}. Im Startmenü als „G502 Hub“; entfernen über Windows-Einstellungen › Apps oder hier."
-        : !Installer.IsSingleFile ? "Entwickler-Build: Installieren geht nur mit der fertigen EXE (dist\\G502Hub.exe)."
-        : Installer.IsInstalled ? $"Läuft gerade portabel aus {Path.GetDirectoryName(Environment.ProcessPath)}. Eine installierte Kopie gibt es schon in {Installer.InstallDir}."
-        : $"Läuft gerade portabel aus {Path.GetDirectoryName(Environment.ProcessPath)}. Installieren legt eine Kopie für dein Benutzerkonto an (ohne Admin-Rechte), mit Eintrag im Startmenü und unter Windows-Einstellungen › Apps.";
+        Installer.RunningInstalled ? L("Installiert in {0}. Im Startmenü als „G502 Hub“; entfernen über Windows-Einstellungen › Apps oder hier.", Installer.InstallDir)
+        : !Installer.IsSingleFile ? L("Entwickler-Build: Installieren geht nur mit der fertigen EXE (dist\\G502Hub.exe).")
+        : Installer.IsInstalled ? L("Läuft gerade portabel aus {0}. Eine installierte Kopie gibt es schon in {1}.", Path.GetDirectoryName(Environment.ProcessPath), Installer.InstallDir)
+        : L("Läuft gerade portabel aus {0}. Installieren legt eine Kopie für dein Benutzerkonto an (ohne Admin-Rechte), mit Eintrag im Startmenü und unter Windows-Einstellungen › Apps.", Path.GetDirectoryName(Environment.ProcessPath));
 
     public bool CanInstall => Installer.IsSingleFile && !Installer.RunningInstalled;
     public bool CanUninstall => Installer.IsInstalled;
-    public string InstallButtonText => Installer.IsInstalled ? "Installierte Kopie durch diese ersetzen" : "Installieren";
+    public string InstallButtonText => Installer.IsInstalled ? L("Installierte Kopie durch diese ersetzen") : L("Installieren");
     public bool DesktopShortcut { get => _desktopShortcut; set => Set(ref _desktopShortcut, value); }
 
     public bool CheckUpdates
@@ -49,11 +49,11 @@ public sealed partial class MainViewModel
 
     public bool HasUpdateRepo => Updater.Repo is not null;
     public string UpdateSourceText => Updater.Repo is { } r
-        ? $"Fragt bei github.com/{r} nach der neuesten Version – einmal am Tag beim Start. Dabei wird nichts über dich oder deinen PC gesendet."
-        : "Diese Version kennt kein GitHub-Repository (in Directory.Build.props unter UpdateRepo eintragen und neu bauen).";
+        ? L("Fragt bei github.com/{0} nach der neuesten Version – einmal am Tag beim Start. Dabei wird nichts über dich oder deinen PC gesendet.", r)
+        : L("Diese Version kennt kein GitHub-Repository (in Directory.Build.props unter UpdateRepo eintragen und neu bauen).");
     public string UpdateText { get => _updateText; private set => Set(ref _updateText, value); }
     public bool UpdateAvailable => _update is not null;
-    public string UpdateBannerText => _update is null ? "" : $"G502 Hub {_update.Version.ToString(3)} ist da (du hast {Installer.VersionText}).";
+    public string UpdateBannerText => _update is null ? "" : L("G502 Hub {0} ist da (du hast {1}).", _update.Version.ToString(3), Installer.VersionText);
 
     private void InitUpdates()
     {
@@ -84,9 +84,10 @@ public sealed partial class MainViewModel
     {
         bool replace = Installer.IsInstalled;
         if (MessageBox.Show(
-                (replace ? "Die installierte Kopie wird durch diese Version ersetzt." : $"G502 Hub wird nach {Installer.InstallDir} installiert.") +
-                "\n\nDanach startet die installierte Kopie und diese hier beendet sich. Die Datei, die du gerade gestartet hast, kannst du danach löschen.",
-                "G502 Hub installieren", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+                replace
+                    ? L("Die installierte Kopie wird durch diese Version ersetzt.\n\nDanach startet die installierte Kopie und diese hier beendet sich. Die Datei, die du gerade gestartet hast, kannst du danach löschen.")
+                    : L("G502 Hub wird nach {0} installiert.\n\nDanach startet die installierte Kopie und diese hier beendet sich. Die Datei, die du gerade gestartet hast, kannst du danach löschen.", Installer.InstallDir),
+                L("G502 Hub installieren"), MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         try
         {
             Installer.Install(DesktopShortcut); // the installed copy is not running: only one instance can
@@ -100,7 +101,7 @@ public sealed partial class MainViewModel
     {
         if (_checkingUpdate || !HasUpdateRepo) return;
         _checkingUpdate = true;
-        if (!quiet) UpdateText = "Frage GitHub …";
+        if (!quiet) UpdateText = L("Frage GitHub …");
         try
         {
             var latest = await Updater.LatestAsync();
@@ -108,13 +109,16 @@ public sealed partial class MainViewModel
             SaveSettings(nameof(CheckUpdates));
             _update = latest is not null && Releases.IsNewer(latest.Version, Updater.Current) ? latest : null;
             UpdateText = _update is { } u
-                ? $"Version {u.Version.ToString(3)} ist verfügbar." + (u.ExeUrl is null ? " (Das Release enthält noch keine EXE.)" : "")
-                : latest is null ? "Auf GitHub gibt es noch kein Release." : $"Du hast die neueste Version ({Installer.VersionText}).";
-            if (_update is not null && quiet) SetStatus(UpdateBannerText + " Unter Einstellungen › Updates aktualisieren.", "ok");
+                ? u.ExeUrl is null
+                    ? L("Version {0} ist verfügbar. (Das Release enthält noch keine EXE.)", u.Version.ToString(3))
+                    : L("Version {0} ist verfügbar.", u.Version.ToString(3))
+                : latest is null ? L("Auf GitHub gibt es noch kein Release.") : L("Du hast die neueste Version ({0}).", Installer.VersionText);
+            if (_update is not null && quiet)
+                SetStatus(L("G502 Hub {0} ist da (du hast {1}). Unter Einstellungen › Updates aktualisieren.", _update.Version.ToString(3), Installer.VersionText), "ok");
         }
         catch (Exception e)
         {
-            if (!quiet) UpdateText = "Update-Prüfung fehlgeschlagen: " + e.Message;
+            if (!quiet) UpdateText = L("Update-Prüfung fehlgeschlagen: {0}", e.Message);
         }
         finally
         {
@@ -127,20 +131,20 @@ public sealed partial class MainViewModel
     private async Task InstallUpdateAsync()
     {
         if (_update is not { } u) return;
-        if (MessageBox.Show($"G502 Hub wird auf Version {u.Version.ToString(3)} aktualisiert und danach neu gestartet. Deine Einstellungen bleiben erhalten.",
+        if (MessageBox.Show(L("G502 Hub wird auf Version {0} aktualisiert und danach neu gestartet. Deine Einstellungen bleiben erhalten.", u.Version.ToString(3)),
                 "Update", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         _checkingUpdate = true;
         try
         {
-            var progress = new Progress<int>(p => UpdateText = $"Lade Version {u.Version.ToString(3)} … {p} %");
+            var progress = new Progress<int>(p => UpdateText = L("Lade Version {0} … {1} %", u.Version.ToString(3), p));
             var exe = await Updater.DownloadAndReplaceAsync(u, progress);
-            UpdateText = "Update geladen und geprüft – starte neu …";
+            UpdateText = L("Update geladen und geprüft – starte neu …");
             Process.Start(new ProcessStartInfo(exe, $"--wait-pid {Environment.ProcessId}") { UseShellExecute = false });
             ExitRequested?.Invoke();
         }
         catch (Exception e)
         {
-            UpdateText = "Update fehlgeschlagen: " + e.Message;
+            UpdateText = L("Update fehlgeschlagen: {0}", e.Message);
         }
         finally { _checkingUpdate = false; }
     }
