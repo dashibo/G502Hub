@@ -33,6 +33,8 @@ DefaultDirName={code:DefaultDir}
 DirExistsWarning=no
 AppendDefaultDirName=yes
 DisableProgramGroupPage=yes
+; the welcome page tells an update apart from a new installation
+DisableWelcomePage=no
 PrivilegesRequired=lowest
 Uninstallable=no
 CloseApplications=no
@@ -88,8 +90,7 @@ Name: "autostart"; Description: "{cm:Autostart}"; Flags: unchecked
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "G502Hub.exe"; Flags: ignoreversion
-Source: "kofi.bmp"; Flags: dontcopy
-Source: "kofi@2x.bmp"; Flags: dontcopy
+Source: "kofi.png"; Flags: dontcopy
 
 [Icons]
 ; same names as the app uses, so its uninstaller removes them
@@ -276,9 +277,9 @@ procedure InitializeWizard();
 var
   Page: TNewNotebookPage;
   Info: TNewStaticText;
+  Holder: TPanel;
   Cup: TBitmapImage;
   Button: TNewButton;
-  Bmp: String;
 begin
   Page := WizardForm.FinishedPage;
 
@@ -292,26 +293,32 @@ begin
   Info.Top := Page.Height - ScaleY(84);
   Info.Caption := CustomMessage('KofiText');
 
-  // the 2x picture on high-DPI screens
-  if ScaleX(32) >= 48 then Bmp := 'kofi@2x.bmp' else Bmp := 'kofi.bmp';
-  ExtractTemporaryFile(Bmp);
+  // The picture sits on a panel of its own: the "Start G502 Hub" list reaches down to the bottom
+  // of the page and a picture placed straight on the page is drawn underneath it.
+  Holder := TPanel.Create(WizardForm);
+  Holder.Parent := Page;
+  Holder.BevelOuter := bvNone;
+  Holder.ParentBackground := False;
+  Holder.Color := Page.Color;
+  Holder.SetBounds(Info.Left, Info.Top + Info.Height + ScaleY(6), ScaleX(32), ScaleY(32));
+
+  // 64 × 64 PNG with transparency, shown at 32 × 32 (sharp up to 200 % display scaling)
+  ExtractTemporaryFile('kofi.png');
   Cup := TBitmapImage.Create(WizardForm);
-  Cup.Parent := Page;
-  Cup.Bitmap.LoadFromFile(ExpandConstant('{tmp}\') + Bmp);
+  Cup.Parent := Holder;
+  Cup.BackColor := clNone;
   Cup.Stretch := True;
-  Cup.Width := ScaleX(32);
-  Cup.Height := ScaleY(32);
-  Cup.Left := Info.Left;
-  Cup.Top := Info.Top + Info.Height + ScaleY(6);
+  Cup.PngImage.LoadFromFile(ExpandConstant('{tmp}\kofi.png'));
+  Cup.SetBounds(0, 0, Holder.Width, Holder.Height);
   Cup.Cursor := crHand;
   Cup.OnClick := @KofiClick;
 
   Button := TNewButton.Create(WizardForm);
   Button.Parent := Page;
   Button.Caption := CustomMessage('KofiButton') + '  ↗';
-  Button.Left := Cup.Left + Cup.Width + ScaleX(10);
+  Button.Left := Holder.Left + Holder.Width + ScaleX(10);
   Button.Width := ScaleX(180);
   Button.Height := WizardForm.NextButton.Height;
-  Button.Top := Cup.Top + (Cup.Height - Button.Height) div 2;
+  Button.Top := Holder.Top + (Holder.Height - Button.Height) div 2;
   Button.OnClick := @KofiClick;
 end;

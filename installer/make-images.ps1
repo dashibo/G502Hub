@@ -2,7 +2,7 @@
 # the app icon or the Ko-fi cup:   powershell -File installer\make-images.ps1
 #   wizard.bmp / wizard@2x.bmp   left picture on the welcome and finish pages (164 × 314, 328 × 628)
 #   small.bmp / small@2x.bmp     top right on the other pages (55 × 55, 110 × 110)
-#   kofi.bmp / kofi@2x.bmp       the Ko-fi cup next to the support button (32 × 32, 64 × 64)
+#   kofi.png                     the Ko-fi cup next to the support button (64 × 64, shown at 32 × 32, transparent)
 Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
 $here = $PSScriptRoot
 $ico = Join-Path (Split-Path $here -Parent) "src\G502Hub.App\app.ico"
@@ -67,7 +67,6 @@ function Kofi([double]$k, [string]$name) {
     # same geometry as the cup on the app's INFO page (AboutView.xaml), on the light wizard page
     $w = [int](32 * $k)
     $dv = New-Object System.Windows.Media.DrawingVisual; $dc = $dv.RenderOpen()
-    $dc.DrawRectangle([System.Windows.Media.Brushes]::White, $null, (New-Object System.Windows.Rect 0, 0, $w, $w))
     $tile = New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.Color]::FromRgb(0xE3, 0xF5, 0xFF))
     $dc.DrawRoundedRectangle($tile, $null, (New-Object System.Windows.Rect 0, 0, $w, $w), (6 * $k), (6 * $k))
     $dc.PushTransform((New-Object System.Windows.Media.MatrixTransform ($k), 0, 0, ($k), (4 * $k), (4 * $k)))
@@ -78,9 +77,14 @@ function Kofi([double]$k, [string]$name) {
     $dc.DrawGeometry($null, $pen, $cup)
     $dc.DrawGeometry((Brush ([System.Windows.Media.Color]::FromRgb(0xFF, 0x5E, 0x5B))), $null, $heart)
     $dc.Pop(); $dc.Close()
-    Save-Bmp $dv $w $w $name
+    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap $w, $w, 96, 96, ([System.Windows.Media.PixelFormats]::Pbgra32)
+    $rtb.Render($dv)
+    $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
+    $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
+    $fs = [System.IO.File]::Create((Join-Path $here $name)); $enc.Save($fs); $fs.Close()
+    "$name  $w × $w"
 }
 
 Wizard 1 "wizard.bmp"; Wizard 2 "wizard@2x.bmp"
 Small 1 "small.bmp"; Small 2 "small@2x.bmp"
-Kofi 1 "kofi.bmp"; Kofi 2 "kofi@2x.bmp"
+Kofi 2 "kofi.png"
