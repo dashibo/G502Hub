@@ -383,7 +383,7 @@
   "Klicken und Tastenkombination drücken": "Click and press a key combination",
   "Ko-fi": "Ko-fi",
   "Kopieren nach Slot {0}": "Copy to slot {0}",
-  "Kopiert G502 Hub nach %LOCALAPPDATA%ProgramsG502Hub, legt einen Startmenü-Eintrag an und trägt es unter Windows-Einstellungen › Apps ein": "Copies G502 Hub to %LOCALAPPDATA%\\Programs\\G502Hub, adds a Start menu entry and registers it under Windows Settings › Apps",
+  "Kopiert G502 Hub nach %LOCALAPPDATA%\\Programs\\G502Hub, legt einen Startmenü-Eintrag an und trägt es unter Windows-Einstellungen › Apps ein": "Copies G502 Hub to %LOCALAPPDATA%\\Programs\\G502Hub, adds a Start menu entry and registers it under Windows Settings › Apps",
   "Kurze Einblendung „1600 DPI · Stufe 2/4“ unten am Bildschirm, wenn du G7/G8 drückst.": "Brief popup “1600 DPI · Level 2/4” at the bottom of the screen when you press G7/G8.",
   "Lade Version {0} … {1} %": "Downloading version {0} … {1} %",
   "Lädt die neue Version, prüft die Prüfsumme, ersetzt diese EXE und startet neu. Einstellungen bleiben.": "Downloads the new version, verifies the checksum, replaces this EXE and restarts. Your settings are kept.",

@@ -70,7 +70,7 @@
                 <WrapPanel>
                     <Button Style="{StaticResource Primary}" Content="{Binding InstallButtonText}" Command="{Binding InstallCommand}" Margin="0,0,8,0"
                             AutomationProperties.AutomationId="Install" Visibility="{Binding CanInstall, Converter={StaticResource BoolToVis}}"
-                            ToolTip="Kopiert G502 Hub nach %LOCALAPPDATA%ProgramsG502Hub, legt einen Startmenü-Eintrag an und trägt es unter Windows-Einstellungen › Apps ein"/>
+                            ToolTip="Kopiert G502 Hub nach %LOCALAPPDATA%\Programs\G502Hub, legt einen Startmenü-Eintrag an und trägt es unter Windows-Einstellungen › Apps ein"/>
                     <Button Content="Deinstallieren …" Command="{Binding UninstallCommand}" AutomationProperties.AutomationId="Uninstall"
                             Visibility="{Binding CanUninstall, Converter={StaticResource BoolToVis}}"
                             ToolTip="Entfernt die installierte Kopie, Startmenü-Eintrag und Autostart. Du wirst gefragt, ob deine Einstellungen bleiben sollen."/>

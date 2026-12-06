@@ -9,6 +9,10 @@ kein Konto, keine Telemetrie, keine Treiber, kein Admin.
 
 [![Unterstütze mich auf Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/devnull53891)
 
+**Download:** [neuestes Release](https://github.com/dashibo/G502Hub/releases/latest)
+- `G502Hub-Setup.exe` – Installer: Ordner wählen, Startmenü-Eintrag, auf Wunsch Desktop-Verknüpfung und Autostart. Ohne Admin-Rechte. Erneut ausführen aktualisiert: Er erkennt die installierte Version, beendet ein laufendes G502 Hub und startet es danach wieder.
+- `G502Hub.exe` – portabel, eine Datei, läuft von überall; installiert sich auf Wunsch selbst (Einstellungen › Installation).
+
 - Featureliste: [docs/FEATURES.md](docs/FEATURES.md)
 - Programmierplan: [docs/ROADMAP.md](docs/ROADMAP.md)
 - UI-Design (klickbar): https://claude.ai/artifact/Hc8qVJHwuusZzrrinwKz8L · Quellen in [design/canvas](design/canvas)
@@ -71,7 +75,12 @@ Kommandozeile der App: `--tray` (versteckt im Infobereich starten, nutzt der Aut
 
 ## Installieren
 
-Die EXE ist portabel und läuft von überall. Unter **Einstellungen › Installation › Installieren** kopiert sie sich nach `%LOCALAPPDATA%\Programs\G502Hub` (nur für dich, ohne Admin-Rechte), legt einen Startmenü-Eintrag an und erscheint unter Windows-Einstellungen › Apps, wo man sie auch wieder entfernt. Einstellungen, Regeln, Makros und Backups liegen in `%APPDATA%\G502Hub`; beim Deinstallieren wird gefragt, ob sie bleiben.
+**Setup:** `G502Hub-Setup.exe` installiert nur für dich (ohne Admin-Rechte), standardmäßig nach
+`%LOCALAPPDATA%\Programs\G502Hub`; jeder Ordner, in den du schreiben darfst, geht (nicht *Program Files*:
+dort aktualisiert sich die App selbst). Ein neueres Setup aktualisiert die installierte Kopie an Ort und Stelle.
+Beim Deinstallieren werden nur die eigenen Dateien der App aus ihrem Ordner entfernt.
+
+**Portabel:** Die EXE läuft von überall. Unter **Einstellungen › Installation › Installieren** kopiert sie sich nach `%LOCALAPPDATA%\Programs\G502Hub` (nur für dich, ohne Admin-Rechte), legt einen Startmenü-Eintrag an und erscheint unter Windows-Einstellungen › Apps, wo man sie auch wieder entfernt. Einstellungen, Regeln, Makros und Backups liegen in `%APPDATA%\G502Hub`; beim Deinstallieren wird gefragt, ob sie bleiben.
 
 ## Release auf GitHub
 
@@ -85,7 +94,7 @@ git tag v0.4.0
 git push origin v0.4.0
 ```
 
-Das Release enthält `G502Hub.exe` und `G502Hub.exe.sha256`. Die Update-Prüfung der App (Einstellungen › Updates) fragt `releases/latest` dieses Repos ab und ersetzt die EXE nur, wenn die Prüfsumme stimmt. Die Version kommt aus dem Tag; lokal steht sie in `Directory.Build.props`.
+Das Release enthält `G502Hub-Setup.exe` (Inno Setup, [`installer/G502Hub.iss`](installer/G502Hub.iss)), `G502Hub.exe` und `G502Hub.exe.sha256`. Von Hand gestartet baut der Workflow einen Test-Build (Artefakt, kein Release). Die Update-Prüfung der App (Einstellungen › Updates) fragt `releases/latest` dieses Repos ab und ersetzt die EXE nur, wenn die Prüfsumme stimmt. Die Version kommt aus dem Tag; lokal steht sie in `Directory.Build.props`.
 
 Abhängigkeit: [NAudio](https://github.com/naudio/NAudio) (MIT) für den Audio-Visualizer; Paketquelle steht in `nuget.config`.
 

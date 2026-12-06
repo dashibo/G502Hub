@@ -17,9 +17,25 @@ public static class Installer
 {
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\G502Hub";
 
-    public static string InstallDir { get; } =
+    /// <summary>Where the app's own Install button puts it.</summary>
+    public static string DefaultInstallDir { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "G502Hub");
-    public static string InstalledExe => Path.Combine(InstallDir, "G502Hub.exe");
+
+    /// <summary>The installed copy's folder: the one the Apps entry names (Setup lets you pick
+    /// any folder), otherwise the default.</summary>
+    public static string InstallDir
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(UninstallKey);
+            return key?.GetValue("InstallLocation") is string dir && dir.Length > 0 && File.Exists(Path.Combine(dir, ExeName))
+                ? Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar)
+                : DefaultInstallDir;
+        }
+    }
+
+    public const string ExeName = "G502Hub.exe";
+    public static string InstalledExe => Path.Combine(InstallDir, ExeName);
     public static string StartMenuLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "G502 Hub.lnk");
     public static string DesktopLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "G502 Hub.lnk");
     public static string DataDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "G502Hub");
@@ -81,21 +97,27 @@ public static class Installer
         if (Updater.Repo is { } repo) key.SetValue("URLInfoAbout", $"https://github.com/{repo}");
     }
 
-    /// <summary>Remove shortcuts, autostart and the uninstall entry; the folder is deleted right
+    /// <summary>Remove shortcuts, autostart and the uninstall entry; the EXE is deleted right
     /// after this process has ended (a running EXE cannot delete itself).</summary>
     public static void Uninstall(bool removeData)
     {
+        var dir = InstallDir; // read before the Apps entry that names it is deleted
+        var exe = Path.Combine(dir, ExeName);
         foreach (var link in new[] { StartMenuLink, DesktopLink })
             try { if (File.Exists(link)) File.Delete(link); } catch (IOException) { }
         try { AppSettings.StartWithWindows = false; } catch (Exception) { }
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
 
-        // waits until this process has ended (it may still show a message), then deletes
-        var targets = new List<string> { InstallDir };
-        if (removeData) targets.Add(DataDir);
+        // Waits until this process has ended (it may still show a message), then deletes. Only the
+        // app's own files go: the folder may be one the user picked in Setup, with other things in
+        // it, so it is removed only when nothing else is left.
         static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
         var script = $"Wait-Process -Id {Environment.ProcessId} -Timeout 600 -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; " +
-                     string.Join("; ", targets.Select(t => $"Remove-Item -LiteralPath {Quote(t)} -Recurse -Force -ErrorAction SilentlyContinue"));
+                     $"Remove-Item -LiteralPath {Quote(exe)}, {Quote(exe + ".old")} -Force -ErrorAction SilentlyContinue; " +
+                     $"Get-ChildItem -LiteralPath {Quote(dir)} -Filter 'G502Hub.*.download' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; " +
+                     $"if (-not (Get-ChildItem -LiteralPath {Quote(dir)} -Force -ErrorAction SilentlyContinue)) {{ Remove-Item -LiteralPath {Quote(dir)} -Force -ErrorAction SilentlyContinue }}";
+        if (removeData)
+            script += $"; Remove-Item -LiteralPath {Quote(DataDir)} -Recurse -Force -ErrorAction SilentlyContinue";
         Process.Start(new ProcessStartInfo("powershell.exe")
         {
             ArgumentList = { "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script },

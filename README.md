@@ -9,7 +9,9 @@ no account, no telemetry, no drivers, no admin rights.
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/devnull53891)
 
-**Download:** [latest release](https://github.com/dashibo/G502Hub/releases/latest) — `G502Hub.exe`, a single portable file (no .NET installation needed).
+**Download:** [latest release](https://github.com/dashibo/G502Hub/releases/latest)
+- `G502Hub-Setup.exe` — installer: pick a folder, Start menu entry, optional desktop shortcut and autostart. No admin rights needed. Run it again to update: it detects the installed version, closes a running G502 Hub and starts it again afterwards.
+- `G502Hub.exe` — portable, a single file that runs from anywhere (no .NET installation needed); it can install itself from Settings › Installation.
 
 ## Features
 
@@ -29,10 +31,16 @@ Full feature list (German): [docs/FEATURES.md](docs/FEATURES.md) · Roadmap (Ger
 
 ## Install
 
-The EXE is portable and runs from anywhere. **Settings › Installation › Install** copies it to
-`%LOCALAPPDATA%\Programs\G502Hub` (for you only, no admin rights), adds a Start menu entry and
-an entry under Windows Settings › Apps, where you can remove it again. Settings, rules, macros
-and backups are kept in `%APPDATA%\G502Hub`; when uninstalling you are asked whether to keep them.
+**Setup:** `G502Hub-Setup.exe` installs for your user only (no admin rights), by default into
+`%LOCALAPPDATA%\Programs\G502Hub`; any folder you can write to works (not *Program Files*: the
+app updates itself there). It adds a Start menu entry and an entry under Windows Settings › Apps,
+where you can remove it again. Running a newer Setup updates the installed copy in place.
+
+**Portable:** `G502Hub.exe` runs from anywhere. **Settings › Installation › Install** copies it to
+`%LOCALAPPDATA%\Programs\G502Hub` the same way.
+
+Settings, rules, macros and backups are kept in `%APPDATA%\G502Hub`; when uninstalling you are
+asked whether to keep them. Uninstalling removes only the app's own files from its folder.
 
 Command line: `--tray` (start hidden in the notification area, used by autostart), `--exit`
 (quit the running instance cleanly), `--page <page>` (open a page, e.g. `games`, `settings`),
@@ -106,7 +114,9 @@ git tag v0.5.0
 git push origin v0.5.0
 ```
 
-The release contains `G502Hub.exe` and `G502Hub.exe.sha256`. The app's update check reads
+The release contains `G502Hub-Setup.exe` (built with [Inno Setup](https://jrsoftware.org/isinfo.php)
+from [`installer/G502Hub.iss`](installer/G502Hub.iss)), `G502Hub.exe` and `G502Hub.exe.sha256`.
+Running the workflow by hand makes a test build (artifact, no release). The app's update check reads
 `releases/latest` of this repository. The version comes from the tag; locally it is set in `Directory.Build.props`.
 
 Dependency: [NAudio](https://github.com/naudio/NAudio) (MIT) for the audio visualizer.
@@ -117,6 +127,7 @@ Dependency: [NAudio](https://github.com/naudio/NAudio) (MIT) for the audio visua
 src/G502Hub.Core   HID (Win32), HID++ transport, G502 features, onboard codec, backups, rules, translations
 src/G502Hub.Cli    command line tool g502hub
 src/G502Hub.App    WPF app (MVVM without a framework)
+installer/         Inno Setup script and its pictures (make-images.ps1)
 tests/             xUnit; fixtures are real c08b memory dumps
 docs/              feature list, roadmap (German)
 design/            UI design canvas, app screenshots
