@@ -17,6 +17,14 @@ public partial class App : Application
     {
         G502Hub.Core.Localization.Loc.SetLanguage(Services.AppSettings.Load().Language);
 
+        // "--autostart on|off|refresh": Setup sets up "Start with Windows" with the app's own code
+        int auto = Array.IndexOf(e.Args, "--autostart");
+        if (auto >= 0)
+        {
+            Shutdown(Services.Autostart.RunCommand(auto + 1 < e.Args.Length ? e.Args[auto + 1] : null, Environment.ProcessPath!));
+            return;
+        }
+
         // after installing or updating, the new copy waits until the old one has quit
         int wait = Array.IndexOf(e.Args, "--wait-pid");
         if (wait >= 0 && wait + 1 < e.Args.Length && int.TryParse(e.Args[wait + 1], out var pid))
@@ -39,6 +47,13 @@ public partial class App : Application
         base.OnStartup(e);
         Services.UiTranslator.Init();
         ShutdownMode = ShutdownMode.OnExplicitShutdown; // the window may be hidden in the tray
+
+        // an autostart entry from 0.5.1 or older (Run key, skipped by Windows on some PCs) becomes the task
+        Task.Run(() =>
+        {
+            try { Services.Autostart.MigrateRunEntry(); }
+            catch (Exception ex) { System.Diagnostics.Trace.WriteLine("autostart: " + ex.Message); }
+        });
 
         var window = new MainWindow();
         MainWindow = window;

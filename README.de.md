@@ -80,6 +80,11 @@ Kommandozeile der App: `--tray` (versteckt im Infobereich starten, nutzt der Aut
 dort aktualisiert sich die App selbst). Ein neueres Setup aktualisiert die installierte Kopie an Ort und Stelle.
 Beim Deinstallieren werden nur die eigenen Dateien der App aus ihrem Ordner entfernt.
 
+**Mit Windows starten** ist eine Aufgabe in der Aufgabenplanung („G502Hub Autostart (*Benutzer*)“): Sie startet
+die App 5 Sekunden nach dem Anmelden, ohne Admin-Rechte, auch im Akkubetrieb. Bis 0.5.1 war es ein Eintrag unter
+`HKCU\…\Run`, den Windows auf manchen PCs beim Anmelden übersprungen hat; so ein Eintrag wird beim nächsten
+App-Start bzw. beim Update durch das Setup auf die Aufgabe umgestellt.
+
 **Portabel:** Die EXE läuft von überall. Unter **Einstellungen › Installation › Installieren** kopiert sie sich nach `%LOCALAPPDATA%\Programs\G502Hub` (nur für dich, ohne Admin-Rechte), legt einen Startmenü-Eintrag an und erscheint unter Windows-Einstellungen › Apps, wo man sie auch wieder entfernt. Einstellungen, Regeln, Makros und Backups liegen in `%APPDATA%\G502Hub`; beim Deinstallieren wird gefragt, ob sie bleiben.
 
 ## Release auf GitHub

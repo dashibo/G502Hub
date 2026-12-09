@@ -108,10 +108,13 @@ Root: HKCU; Subkey: "{#UninstallKey}"; ValueType: string; ValueName: "UninstallS
 Root: HKCU; Subkey: "{#UninstallKey}"; ValueType: string; ValueName: "URLInfoAbout"; ValueData: "https://github.com/dashibo/G502Hub"
 Root: HKCU; Subkey: "{#UninstallKey}"; ValueType: dword; ValueName: "NoModify"; ValueData: 1
 Root: HKCU; Subkey: "{#UninstallKey}"; ValueType: dword; ValueName: "NoRepair"; ValueData: 1
-; autostart: the same value the app's "Start with Windows" setting writes
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "G502Hub"; ValueData: """{app}\G502Hub.exe"" --tray"; Tasks: autostart
 
 [Run]
+; "Start with Windows" is a task in the Task Scheduler, set up by the app's own code (Services\Autostart.cs).
+; Without the option ticked (always so on an update) "refresh" only moves an existing autostart to
+; this copy and turns an old Run-key entry (0.5.1 and older) into the task.
+Filename: "{app}\G502Hub.exe"; Parameters: "--autostart on"; Flags: runhidden waituntilterminated; Tasks: autostart
+Filename: "{app}\G502Hub.exe"; Parameters: "--autostart refresh"; Flags: runhidden waituntilterminated; Tasks: not autostart
 Filename: "{app}\G502Hub.exe"; Description: "{cm:LaunchApp}"; Flags: postinstall nowait skipifsilent
 ; silent update (/VERYSILENT): a copy that was running comes back, hidden in the notification area
 Filename: "{app}\G502Hub.exe"; Parameters: "--tray"; Flags: nowait; Check: RestartAfterSilentUpdate

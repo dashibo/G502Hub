@@ -42,6 +42,11 @@ where you can remove it again. Running a newer Setup updates the installed copy 
 Settings, rules, macros and backups are kept in `%APPDATA%\G502Hub`; when uninstalling you are
 asked whether to keep them. Uninstalling removes only the app's own files from its folder.
 
+**Start with Windows** is a task in the Task Scheduler (“G502Hub Autostart (*user*)”): it starts the
+app 5 seconds after you sign in, without admin rights, also on battery. Up to 0.5.1 it was an entry
+under `HKCU\…\Run`, which Windows skipped at sign-in on some PCs; such an entry is turned into the
+task by the app when it starts and by Setup on an update.
+
 Command line: `--tray` (start hidden in the notification area, used by autostart), `--exit`
 (quit the running instance cleanly), `--page <page>` (open a page, e.g. `games`, `settings`),
 `--uninstall` (remove the installed copy).

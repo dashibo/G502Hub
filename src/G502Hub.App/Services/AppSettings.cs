@@ -61,24 +61,16 @@ public sealed class AppSettings
 
     // ---------------------------------------------------------------- autostart
 
-    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunName = "G502Hub";
-
-    /// <summary>Start with Windows: an entry under HKCU\...\Run, so no admin rights are needed.</summary>
+    /// <summary>Start with Windows: a task in the Task Scheduler (see <see cref="Autostart"/>).</summary>
     public static bool StartWithWindows
     {
-        get
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            return key?.GetValue(RunName) is string;
-        }
+        get => Autostart.IsOn;
         set => SetStartWithWindows(value, Environment.ProcessPath!);
     }
 
     public static void SetStartWithWindows(bool on, string exePath)
     {
-        using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (on) key.SetValue(RunName, $"\"{exePath}\" --tray");
-        else key.DeleteValue(RunName, throwOnMissingValue: false);
+        if (on) Autostart.Enable(exePath);
+        else Autostart.Disable();
     }
 }
